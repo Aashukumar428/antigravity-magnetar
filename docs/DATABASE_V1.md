@@ -1,0 +1,115 @@
+# MAGNETAR ERP DATABASE V1
+
+## Core Principles
+
+1. User enters minimum data.
+2. ERP creates maximum intelligence.
+3. No data deletion.
+4. Full audit trail.
+5. Everything linked through IDs.
+6. Inventory optional.
+7. Compliance integrated.
+8. Multi-company ready.
+9. Future Android App ready.
+10. Future AI Assistant ready.
+11. Multi-company support from Day 1.
+
+---
+
+## Core Modules
+
+### Security
+
+* Users
+* Roles
+* Permissions
+* Approval Workflows
+
+### Master Data
+
+* Parties
+* Party Types
+* Contacts
+* Addresses
+* GST Profiles
+
+### Product Data
+
+* Items
+* Services
+* Categories
+* Brands
+* Units
+* HSN Master
+* SAC Master
+
+### Pricing
+
+* Pricing Profiles
+* Price Lists
+* Customer Specific Pricing
+
+### Sales
+
+* Transactions
+* Quotations
+* Sales Orders
+* Invoices
+* Dispatches
+* Returns
+* Credit Notes
+
+### Purchases
+
+* Suppliers
+* Purchase Orders
+* GRN
+* Purchase Invoices
+* Debit Notes
+
+### Finance
+
+* Payments
+* Refunds
+* TDS
+* Ledgers
+
+### Inventory
+
+* Warehouses
+* Stock Ledger
+* Stock Movements
+* Inventory Settings
+
+### Compliance
+
+* GST Workspace
+* GST Records
+* GST Uploads
+* HSN Summaries
+* SAC Summaries
+* E-Way Bills
+
+### Documents
+
+* Documents
+* Document Versions
+* Attachments
+
+### CRM
+
+* Follow Ups
+* Tasks
+* Communication Logs
+
+### Analytics
+
+* Dashboards
+* Reports
+* KPIs
+
+### Audit
+
+* Activity Logs
+* Approval Logs
+* Change History
