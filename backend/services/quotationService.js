@@ -81,6 +81,7 @@ async (data) => {
             price_list_id,
             remarks,
             discount_type,
+            gst_mode,
             items,
         } = data;
 
@@ -181,6 +182,7 @@ async (data) => {
                 rate,
                 discount,
                 gst_rate,
+                gst_mode,
                 is_gst_inclusive
             } = item;
 
@@ -246,6 +248,19 @@ async (data) => {
 
             let gstAmount = 0;
 
+            const gstMode =
+            item.gst_mode ||
+            gst_mode ||
+            null;
+
+            let cgstRate = null;
+            let sgstRate = null;
+            let igstRate = null;
+
+            let cgstAmount = null;
+            let sgstAmount = null;
+            let igstAmount = null;
+
             let lineAmount = 0;
 
             if(is_gst_inclusive){
@@ -270,6 +285,31 @@ async (data) => {
                 gstAmount =
                 taxableAmount *
                 gstRateValue / 100;
+
+                if(
+                    gstMode === "CGST_SGST"
+                ){
+
+                    cgstRate =
+                    gstRateValue / 2;
+
+                    sgstRate =
+                    gstRateValue / 2;
+
+                    cgstAmount =
+                    gstAmount / 2;
+
+                    sgstAmount =
+                    gstAmount / 2;
+                }
+                else{
+
+                    igstRate =
+                    gstRateValue;
+
+                    igstAmount =
+                    gstAmount;
+                }
 
                 lineAmount =
                 taxableAmount +
@@ -299,10 +339,16 @@ async (data) => {
                 rate,
                 discount,
                 gst_rate,
+                cgst_rate,
+                sgst_rate,
+                igst_rate,
                 amount,
                 is_gst_inclusive,
                 taxable_amount,
                 gst_amount,
+                cgst_amount,
+                sgst_amount,
+                igst_amount,
                 item_name_snapshot,
                 hsn_code_snapshot,
                 unit_snapshot,
@@ -312,7 +358,8 @@ async (data) => {
             (
                 $1,$2,$3,$4,$5,$6,$7,$8,
                 $9,$10,$11,$12,$13,$14,
-                $15,$16
+                $15,$16,$17,$18,$19,$20,
+                $21,$22
             )
             `,
             [
@@ -372,6 +419,12 @@ async (data) => {
             discount = $2,
             gst_amount = $3,
             grand_total = $4,
+
+                cgstRate,
+
+                sgstRate,
+
+                igstRate,
             round_off = $5,
             amount_in_words = $6
         WHERE quotation_id = $7
@@ -380,6 +433,12 @@ async (data) => {
             subtotal,
             totalDiscount,
             totalGst,
+
+                cgstAmount,
+
+                sgstAmount,
+
+                igstAmount,
             roundedTotal,
             roundOff,
             amountInWords,

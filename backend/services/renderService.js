@@ -157,6 +157,25 @@ margin-left:auto;
 padding:6px;
 }
 
+.amount-cell{
+
+text-align:right;
+
+white-space:nowrap;
+}
+
+.summary td:last-child{
+
+text-align:right;
+
+white-space:nowrap;
+}
+
+.items td:last-child{
+
+text-align:right;
+}
+
 .terms{
 
 margin-top:30px;
@@ -211,7 +230,8 @@ ${quotation.quotation_date
 ${itemTableHtml}
 
 ${buildSummaryTable(
-    quotation
+    quotation,
+    itemsResult.rows
 )}
 
 <div class="terms">

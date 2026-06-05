@@ -1,41 +1,70 @@
-function showMRP(quotation) {
-
+function showMRP(
+    quotation
+){
     return quotation.show_mrp === true;
 }
 
-function showDiscount(quotation) {
-
+function showDiscount(
+    quotation
+){
     return quotation.show_discount === true;
 }
 
-function showGSTBreakup(quotation) {
-
+function showGSTBreakup(
+    quotation
+){
     return quotation.show_gst_breakup === true;
 }
 
-function showItemFooter(quotation) {
-
+function showItemFooter(
+    quotation
+){
     return quotation.show_item_footer === true;
 }
 
-function isGSTMerged(quotation) {
-
-    return quotation.gst_display_mode === "MERGED";
+function isMergedGST(
+    quotation
+){
+    return (
+        quotation.gst_display_mode ===
+        "MERGED"
+    );
 }
 
-function isGSTSeparate(quotation) {
-
-    return quotation.gst_display_mode === "SEPARATE";
+function isSeparateGST(
+    quotation
+){
+    return (
+        quotation.gst_display_mode ===
+        "SEPARATE"
+    );
 }
 
-function isSplitGST(quotation) {
-
-    return quotation.gst_mode === "CGST_SGST";
+function isSplitGST(
+    quotation
+){
+    return (
+        quotation.gst_display_mode ===
+        "SPLIT"
+    );
 }
 
-function isIGST(quotation) {
+function isCombinedGST(
+    quotation
+){
+    return (
+        quotation.gst_display_mode ===
+        "COMBINED"
+    );
+}
 
-    return quotation.gst_mode === "IGST";
+function isIGST(
+    quotation
+){
+    return (
+        quotation.gst_mode ===
+        "IGST"
+    );
 }
 
 module.exports = {
@@ -48,11 +77,13 @@ module.exports = {
 
     showItemFooter,
 
-    isGSTMerged,
+    isMergedGST,
 
-    isGSTSeparate,
+    isSeparateGST,
 
     isSplitGST,
+
+    isCombinedGST,
 
     isIGST
 };
