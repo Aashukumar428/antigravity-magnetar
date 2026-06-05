@@ -162,3 +162,19 @@ Settings
  ├── Football
  ├── Basketball
  └── Gym Equipment
+
+ price_lists
+Let's use it like this:
+Retail Price List
+Dealer Price List
+Distributor Price List
+School Price List
+Government Price List
+Online Price List
+Custom Price List
+Then:
+Item
+   ↓
+Price List
+   ↓
+Selling Price

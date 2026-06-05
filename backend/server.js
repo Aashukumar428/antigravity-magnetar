@@ -20,6 +20,8 @@ const hsnRoutes =
 require("./routes/hsnRoutes");
 const sacRoutes =
 require("./routes/sacRoutes");
+const priceListRoutes =
+require("./routes/priceListRoutes");
 
 const app = express();
 
@@ -59,6 +61,10 @@ app.use(
 app.use(
     "/api/sac",
     sacRoutes
+);
+app.use(
+    "/api/price-lists",
+    priceListRoutes
 );
 
 app.get("/", (req, res) => {
