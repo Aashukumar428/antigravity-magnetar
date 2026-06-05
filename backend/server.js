@@ -26,6 +26,8 @@ const itemRoutes =
 require("./routes/itemRoutes");
 const itemPriceRoutes =
 require("./routes/itemPriceRoutes");
+const customerPricingRoutes =
+require("./routes/customerPricingRoutes");
 
 const app = express();
 
@@ -77,6 +79,10 @@ app.use(
 app.use(
     "/api/item-prices",
     itemPriceRoutes
+);
+app.use(
+    "/api/customer-pricing",
+    customerPricingRoutes
 );
 
 app.get("/", (req, res) => {
