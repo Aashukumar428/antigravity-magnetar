@@ -46,6 +46,13 @@ Status: Architecture Phase
 * Units
 * HSN Master
 * SAC Master
+Item Images
+Item Documents
+OEM Part Number
+Alternate Item Code
+Search Keywords
+Is Batch Tracked
+Is Serial Tracked
 
 ### Pricing
 
@@ -125,3 +132,4 @@ Status: Architecture Phase
 * Activity Logs
 * Approval Logs
 * Change History
+

@@ -138,3 +138,20 @@ Documents
 ├── GST Files
 ├── Tender Files
 └── Payment Proofs
+
+Settings
+ └── Number Series
+
+      Quotation
+
+      Prefix:
+      QTN
+
+      FY:
+      26-27
+
+      Current:
+      125
+
+      Preview:
+      QTN-26-27-000126
