@@ -178,3 +178,27 @@ Item
 Price List
    ↓
 Selling Price
+
+V2 FIELD
+
+item_type
+
+GOODS
+SERVICE
+BOTH
+Court Installation Service
+Sports Coaching Service
+AMC Service
+
+
+Item Master
+    ↓
+Item Prices
+    ↓
+Customer Specific Pricing
+    ↓
+Quotation Engine
+    ↓
+Sales Order
+    ↓
+Invoice
