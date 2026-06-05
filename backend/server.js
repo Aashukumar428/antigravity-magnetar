@@ -10,6 +10,12 @@ const partyAddressRoutes =
 require("./routes/partyAddressRoutes");
 const partyGstRoutes =
 require("./routes/partyGstRoutes");
+const unitRoutes =
+require("./routes/unitRoutes");
+const categoryRoutes =
+require("./routes/categoryRoutes");
+const brandRoutes =
+require("./routes/brandRoutes");
 
 const app = express();
 
@@ -29,6 +35,18 @@ app.use(
 app.use(
     "/api/party-gst",
     partyGstRoutes
+);
+app.use(
+    "/api/units",
+    unitRoutes
+);
+app.use(
+    "/api/categories",
+    categoryRoutes
+);
+app.use(
+    "/api/brands",
+    brandRoutes
 );
 
 app.get("/", (req, res) => {

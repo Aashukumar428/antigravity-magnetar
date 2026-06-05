@@ -53,6 +53,9 @@ Alternate Item Code
 Search Keywords
 Is Batch Tracked
 Is Serial Tracked
+search_keywords
+alternate_item_code
+oem_part_number
 
 ### Pricing
 

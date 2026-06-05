@@ -155,3 +155,10 @@ Settings
 
       Preview:
       QTN-26-27-000126
+
+      Sports
+ ├── Badminton
+ ├── Cricket
+ ├── Football
+ ├── Basketball
+ └── Gym Equipment
