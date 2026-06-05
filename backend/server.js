@@ -32,6 +32,18 @@ const quotationRoutes =
 require(
 "./routes/quotationRoutes"
 );
+const documentTemplateRoutes =
+require(
+"./routes/documentTemplateRoutes"
+);
+const documentPreviewRoutes =
+require(
+"./routes/documentPreviewRoutes"
+);
+const renderRoutes =
+require(
+"./routes/renderRoutes"
+);
 
 const app = express();
 
@@ -91,6 +103,18 @@ app.use(
 app.use(
     "/api/quotations",
     quotationRoutes
+);
+app.use(
+    "/api/document-templates",
+    documentTemplateRoutes
+);
+app.use(
+    "/api/document-preview",
+    documentPreviewRoutes
+);
+app.use(
+"/api/render",
+renderRoutes
 );
 
 app.get("/", (req, res) => {

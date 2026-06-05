@@ -1,0 +1,31 @@
+ALTER TABLE quotations
+ADD COLUMN gst_mode VARCHAR(20)
+DEFAULT 'AUTO';
+
+ALTER TABLE quotations
+ADD COLUMN gst_display_mode VARCHAR(20)
+DEFAULT 'SEPARATE';
+
+ALTER TABLE quotations
+ADD COLUMN show_mrp BOOLEAN
+DEFAULT TRUE;
+
+ALTER TABLE quotations
+ADD COLUMN show_discount BOOLEAN
+DEFAULT TRUE;
+
+ALTER TABLE quotations
+ADD COLUMN discount_display_mode VARCHAR(20)
+DEFAULT 'AMOUNT';
+
+ALTER TABLE quotations
+ADD COLUMN amount_display_mode VARCHAR(20)
+DEFAULT 'FINAL_ONLY';
+
+ALTER TABLE quotations
+ADD COLUMN show_gst_breakup BOOLEAN
+DEFAULT TRUE;
+
+ALTER TABLE quotations
+ADD COLUMN show_item_footer BOOLEAN
+DEFAULT TRUE;
