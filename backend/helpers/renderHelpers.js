@@ -48,7 +48,7 @@ function buildHeader(
 }
 
 function buildCustomerBlock(
-    customer
+    quotation
 ){
 
     return `
@@ -58,75 +58,48 @@ function buildCustomerBlock(
 
         <br>
 
-        ${customer.party_name}
+        ${quotation.customer_name_snapshot || ""}
 
         <br>
 
-        ${customer.legal_name || ""}
-
-    </div>
-    `;
-}
-
-function buildSummaryTable(
-    quotation
-){
-
-    return `
-    <table
-    class="summary"
-    border="1"
-    >
-
-        <tr>
-            <td>Taxable Amount</td>
-            <td>₹ ${quotation.subtotal}</td>
-        </tr>
-
-        <tr>
-            <td>GST Amount</td>
-            <td>₹ ${quotation.gst_amount}</td>
-        </tr>
-
-        <tr>
-            <td>Round Off</td>
-            <td>₹ ${quotation.round_off}</td>
-        </tr>
-
-        <tr>
-            <td>
-                <b>Grand Total</b>
-            </td>
-
-            <td>
-                <b>
-                ₹ ${quotation.grand_total}
-                </b>
-            </td>
-        </tr>
-
-    </table>
-    `;
-}
-
-function buildSignature(
-    company
-){
-
-    return `
-    <div class="signature">
-
-        For
-
-        ${company.company_name}
-
-        <br><br><br>
-
-        ____________________
+        ${quotation.customer_legal_name_snapshot || ""}
 
         <br>
 
-        Authorized Signatory
+        ${quotation.customer_address_snapshot || ""}
+
+        <br>
+
+        ${quotation.customer_city_snapshot || ""}
+        ${quotation.customer_pincode_snapshot || ""}
+
+        <br>
+
+        ${quotation.customer_state_snapshot || ""}
+        ${quotation.customer_state_code_snapshot
+            ? `(${quotation.customer_state_code_snapshot})`
+            : ""
+        }
+
+        <br>
+
+        GSTIN :
+        ${quotation.customer_gstin_snapshot || "N/A"}
+
+        <br>
+
+        Contact :
+        ${quotation.customer_contact_snapshot || "N/A"}
+
+        <br>
+
+        Mobile :
+        ${quotation.customer_mobile_snapshot || "N/A"}
+
+        <br>
+
+        Email :
+        ${quotation.customer_email_snapshot || "N/A"}
 
     </div>
     `;
@@ -441,9 +414,11 @@ function buildItemTable(
             footerHtml = `
             <tr>
 
-                <td colspan="${colSpan + 2}">
+                <td colspan="${colSpan}">
                     <b>TOTAL</b>
                 </td>
+
+                <td></td>
 
                 <td class="amount-cell">
                     <b>
@@ -490,27 +465,6 @@ function buildItemTable(
         </tbody>
 
     </table>
-    `;
-}
-
-function buildCustomerBlock(
-    customer
-){
-
-    return `
-    <div class="customer-block">
-
-        <b>Customer</b>
-
-        <br>
-
-        ${customer.party_name}
-
-        <br>
-
-        ${customer.legal_name || ""}
-
-    </div>
     `;
 }
 

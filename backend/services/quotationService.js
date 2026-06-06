@@ -91,6 +91,105 @@ async (data) => {
             "QUOTATION"
         );
 
+        const partyResult =
+        await client.query(
+        `
+SELECT *
+FROM parties
+WHERE party_id = $1
+`,
+        [party_id]
+        );
+
+        const party =
+        partyResult.rows[0];
+
+        const addressResult =
+        await client.query(
+        `
+SELECT *
+FROM party_addresses
+WHERE party_id = $1
+AND is_default = true
+LIMIT 1
+`,
+        [party_id]
+        );
+
+        const address =
+        addressResult.rows[0] || {};
+
+        const contactResult =
+        await client.query(
+        `
+SELECT *
+FROM party_contacts
+WHERE party_id = $1
+AND is_primary = true
+LIMIT 1
+`,
+        [party_id]
+        );
+
+        const contact =
+        contactResult.rows[0] || {};
+
+        const gstResult =
+        await client.query(
+        `
+SELECT *
+FROM party_gst_profiles
+WHERE party_id = $1
+AND is_default = true
+LIMIT 1
+`,
+        [party_id]
+        );
+
+        const gst =
+        gstResult.rows[0] || {};
+
+        const customerSnapshot = {
+
+            customer_name_snapshot:
+                party.party_name,
+
+            customer_legal_name_snapshot:
+                party.legal_name,
+
+            customer_address_snapshot:
+                [
+                    address.address_line1,
+                    address.address_line2
+                ]
+                .filter(Boolean)
+                .join(", "),
+
+            customer_city_snapshot:
+                address.city,
+
+            customer_state_snapshot:
+                address.state,
+
+            customer_state_code_snapshot:
+                gst.state_code,
+
+            customer_pincode_snapshot:
+                address.pincode,
+
+            customer_gstin_snapshot:
+                gst.gstin,
+
+            customer_contact_snapshot:
+                contact.contact_name,
+
+            customer_mobile_snapshot:
+                contact.mobile,
+
+            customer_email_snapshot:
+                contact.email
+        };
+
         let subtotal = 0;
 
         let totalDiscount = 0;
@@ -146,11 +245,29 @@ async (data) => {
                 price_list_id,
                 status,
                 discount_type,
-                remarks
+                remarks,
+
+                gst_mode,
+                gst_display_mode,
+
+                customer_name_snapshot,
+                customer_legal_name_snapshot,
+                customer_address_snapshot,
+                customer_city_snapshot,
+                customer_state_snapshot,
+                customer_state_code_snapshot,
+                customer_pincode_snapshot,
+                customer_gstin_snapshot,
+                customer_contact_snapshot,
+                customer_mobile_snapshot,
+                customer_email_snapshot
             )
             VALUES
             (
-                $1,$2,$3,$4,$5,$6,$7,$8,$9
+                $1,$2,$3,$4,$5,$6,$7,$8,$9,
+                $10,$11,
+                $12,$13,$14,$15,$16,$17,
+                $18,$19,$20,$21,$22
             )
             RETURNING *
             `,
@@ -164,7 +281,25 @@ async (data) => {
                 "DRAFT",
                 discount_type ||
                 "ITEM_WISE",
-                remarks
+                remarks,
+
+                gst_mode || "AUTO",
+
+                gst_mode === "CGST_SGST"
+                    ? "SPLIT"
+                    : "SEPARATE",
+
+                customerSnapshot.customer_name_snapshot,
+                customerSnapshot.customer_legal_name_snapshot,
+                customerSnapshot.customer_address_snapshot,
+                customerSnapshot.customer_city_snapshot,
+                customerSnapshot.customer_state_snapshot,
+                customerSnapshot.customer_state_code_snapshot,
+                customerSnapshot.customer_pincode_snapshot,
+                customerSnapshot.customer_gstin_snapshot,
+                customerSnapshot.customer_contact_snapshot,
+                customerSnapshot.customer_mobile_snapshot,
+                customerSnapshot.customer_email_snapshot
             ]
         );
 
@@ -275,6 +410,31 @@ async (data) => {
                 gstAmount =
                 lineAmount -
                 taxableAmount;
+               
+                if(
+                    gstMode === "CGST_SGST"
+                ){
+
+                    cgstRate =
+                    gstRateValue / 2;
+
+                    sgstRate =
+                    gstRateValue / 2;
+
+                    cgstAmount =
+                    gstAmount / 2;
+
+                    sgstAmount =
+                    gstAmount / 2;
+                }
+                else{
+
+                    igstRate =
+                    gstRateValue;
+
+                    igstAmount =
+                    gstAmount;
+                }
             }
             else{
 
@@ -364,6 +524,7 @@ async (data) => {
             `,
             [
                 quotationId,
+
                 item_id
                     ? "ITEM"
                     : "CUSTOM",
@@ -380,6 +541,12 @@ async (data) => {
 
                 gstRateValue,
 
+                cgstRate,
+
+                sgstRate,
+
+                igstRate,
+
                 lineAmount,
 
                 is_gst_inclusive,
@@ -387,6 +554,12 @@ async (data) => {
                 taxableAmount,
 
                 gstAmount,
+
+                cgstAmount,
+
+                sgstAmount,
+
+                igstAmount,
 
                 itemNameSnapshot,
 
@@ -419,12 +592,6 @@ async (data) => {
             discount = $2,
             gst_amount = $3,
             grand_total = $4,
-
-                cgstRate,
-
-                sgstRate,
-
-                igstRate,
             round_off = $5,
             amount_in_words = $6
         WHERE quotation_id = $7
@@ -433,12 +600,6 @@ async (data) => {
             subtotal,
             totalDiscount,
             totalGst,
-
-                cgstAmount,
-
-                sgstAmount,
-
-                igstAmount,
             roundedTotal,
             roundOff,
             amountInWords,

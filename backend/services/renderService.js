@@ -205,7 +205,7 @@ ${buildHeader(
 <td>
 
 ${buildCustomerBlock(
-    customer
+    quotation
 )}
 
 </td>
