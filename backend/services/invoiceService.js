@@ -1,0 +1,330 @@
+const pool = require("../config/db");
+
+const {
+    generateNumber
+} = require("../helpers/numberSeries");
+
+exports.convertToInvoice = async (salesOrderId) => {
+
+    const client = await pool.connect();
+
+    try {
+
+        await client.query("BEGIN");
+
+        const salesOrderResult =
+        await client.query(
+        `
+        SELECT *
+        FROM sales_orders
+        WHERE sales_order_id = $1
+        `,
+        [salesOrderId]
+        );
+
+        if(!salesOrderResult.rows.length){
+
+            throw new Error(
+                "Sales Order not found"
+            );
+        }
+
+        const salesOrder =
+        salesOrderResult.rows[0];
+
+        const existingInvoice =
+        await client.query(
+        `
+        SELECT *
+        FROM invoice_links
+        WHERE sales_order_id = $1
+        LIMIT 1
+        `,
+        [salesOrderId]
+        );
+
+        if(existingInvoice.rows.length){
+
+            throw new Error(
+                "Invoice already created"
+            );
+        }
+
+        const transactionResult =
+        await client.query(
+        `
+        SELECT *
+        FROM transactions
+        WHERE transaction_id = $1
+        `,
+        [salesOrder.transaction_id]
+        );
+
+        const transaction =
+        transactionResult.rows[0];
+
+        const invoiceNumber =
+        await generateNumber(
+            transaction.company_id,
+            "INVOICE"
+        );
+
+        const invoiceTransaction =
+        await client.query(
+        `
+        INSERT INTO transactions
+        (
+            company_id,
+            transaction_no,
+            transaction_type,
+            party_id,
+            transaction_date,
+            status,
+            remarks
+        )
+        VALUES
+        (
+            $1,$2,$3,$4,CURRENT_DATE,$5,$6
+        )
+        RETURNING *
+        `,
+        [
+            transaction.company_id,
+            invoiceNumber,
+            "INVOICE",
+            salesOrder.party_id,
+            "DRAFT",
+            salesOrder.remarks
+        ]
+        );
+
+        const invoiceTransactionId =
+        invoiceTransaction.rows[0]
+        .transaction_id;
+
+        const invoiceResult =
+        await client.query(
+        `
+        INSERT INTO invoices
+        (
+            transaction_id,
+            invoice_number,
+            party_id,
+            invoice_date,
+            status,
+
+            subtotal,
+            discount,
+            gst_amount,
+            grand_total,
+            balance_due,
+
+            round_off,
+            amount_in_words,
+
+            gst_mode,
+            gst_display_mode,
+
+            customer_name_snapshot,
+            customer_legal_name_snapshot,
+            customer_address_snapshot,
+            customer_city_snapshot,
+            customer_state_snapshot,
+            customer_state_code_snapshot,
+            customer_pincode_snapshot,
+            customer_gstin_snapshot,
+            customer_contact_snapshot,
+            customer_mobile_snapshot,
+            customer_email_snapshot
+        )
+        VALUES
+        (
+            $1,$2,$3,CURRENT_DATE,$4,
+            $5,$6,$7,$8,$9,
+            $10,$11,
+            $12,$13,
+            $14,$15,$16,$17,$18,
+            $19,$20,$21,$22,$23,$24
+        )
+        RETURNING *
+        `,
+        [
+            invoiceTransactionId,
+            invoiceNumber,
+            salesOrder.party_id,
+            "DRAFT",
+
+            salesOrder.subtotal,
+            salesOrder.discount,
+            salesOrder.gst_amount,
+            salesOrder.grand_total,
+            salesOrder.grand_total,
+
+            salesOrder.round_off,
+            salesOrder.amount_in_words,
+
+            salesOrder.gst_mode,
+            salesOrder.gst_display_mode,
+
+            salesOrder.customer_name_snapshot,
+            salesOrder.customer_legal_name_snapshot,
+            salesOrder.customer_address_snapshot,
+            salesOrder.customer_city_snapshot,
+            salesOrder.customer_state_snapshot,
+            salesOrder.customer_state_code_snapshot,
+            salesOrder.customer_pincode_snapshot,
+            salesOrder.customer_gstin_snapshot,
+            salesOrder.customer_contact_snapshot,
+            salesOrder.customer_mobile_snapshot,
+            salesOrder.customer_email_snapshot
+        ]
+        );
+
+        const invoiceId =
+        invoiceResult.rows[0].invoice_id;
+
+        const itemResult =
+        await client.query(
+        `
+        SELECT *
+        FROM sales_order_items
+        WHERE sales_order_id = $1
+        `,
+        [salesOrderId]
+        );
+
+        for(const item of itemResult.rows){
+
+            await client.query(
+            `
+            INSERT INTO invoice_items
+            (
+                invoice_id,
+                item_type,
+                item_id,
+                qty,
+                rate,
+                discount,
+                gst_rate,
+                amount,
+
+                taxable_amount,
+
+                cgst_rate,
+                sgst_rate,
+                igst_rate,
+
+                cgst_amount,
+                sgst_amount,
+                igst_amount,
+
+                is_gst_inclusive,
+
+                item_name_snapshot,
+                hsn_code_snapshot,
+                unit_snapshot,
+                mrp_snapshot
+            )
+            VALUES
+            (
+                $1,$2,$3,$4,$5,$6,$7,$8,
+                $9,$10,$11,$12,$13,$14,
+                $15,$16,$17,$18,$19,$20
+            )
+            `,
+            [
+                invoiceId,
+                item.item_type,
+                item.item_id,
+                item.qty,
+                item.rate,
+                item.discount,
+                item.gst_rate,
+                item.amount,
+
+                item.taxable_amount,
+
+                item.cgst_rate,
+                item.sgst_rate,
+                item.igst_rate,
+
+                item.cgst_amount,
+                item.sgst_amount,
+                item.igst_amount,
+
+                item.is_gst_inclusive,
+
+                item.item_name_snapshot,
+                item.hsn_code_snapshot,
+                item.unit_snapshot,
+                item.mrp_snapshot
+            ]
+            );
+        }
+
+        await client.query(
+        `
+        INSERT INTO invoice_links
+        (
+            invoice_id,
+            sales_order_id
+        )
+        VALUES
+        (
+            $1,$2
+        )
+        `,
+        [
+            invoiceId,
+            salesOrderId
+        ]
+        );
+
+        await client.query(
+        `
+        UPDATE sales_orders
+        SET status = 'INVOICED'
+        WHERE sales_order_id = $1
+        `,
+        [salesOrderId]
+        );
+
+        await client.query(
+        `
+        INSERT INTO transaction_timeline
+        (
+            transaction_id,
+            event_type,
+            event_description
+        )
+        VALUES
+        (
+            $1,$2,$3
+        )
+        `,
+        [
+            salesOrder.transaction_id,
+            "CONVERTED_TO_INVOICE",
+            `Converted to ${invoiceNumber}`
+        ]
+        );
+
+        await client.query("COMMIT");
+
+        return {
+            success: true,
+            invoice_id: invoiceId,
+            invoice_number: invoiceNumber,
+            items_copied: itemResult.rows.length
+        };
+
+    } catch(error){
+
+        await client.query("ROLLBACK");
+        throw error;
+
+    } finally {
+
+        client.release();
+    }
+};

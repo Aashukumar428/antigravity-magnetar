@@ -36,6 +36,10 @@ const salesOrderRoutes =
 require(
 "./routes/salesOrderRoutes"
 );
+const invoiceRoutes =
+require(
+"./routes/invoiceRoutes"
+);
 const documentTemplateRoutes =
 require(
 "./routes/documentTemplateRoutes"
@@ -107,6 +111,10 @@ app.use(
 app.use(
     "/api/quotations",
     quotationRoutes
+);
+app.use(
+    "/api/invoices",
+    invoiceRoutes
 );
 app.use(
     "/api/sales-orders",

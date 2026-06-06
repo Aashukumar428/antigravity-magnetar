@@ -185,7 +185,37 @@ CREATE TABLE invoices (
 
     grand_total NUMERIC(18,2),
 
-    balance_due NUMERIC(18,2)
+    balance_due NUMERIC(18,2),
+
+    round_off NUMERIC(18,2) DEFAULT 0,
+
+    amount_in_words TEXT,
+
+    gst_mode VARCHAR(50),
+
+    gst_display_mode VARCHAR(50),
+
+    customer_name_snapshot TEXT,
+
+    customer_legal_name_snapshot TEXT,
+
+    customer_address_snapshot TEXT,
+
+    customer_city_snapshot TEXT,
+
+    customer_state_snapshot TEXT,
+
+    customer_state_code_snapshot VARCHAR(10),
+
+    customer_pincode_snapshot VARCHAR(20),
+
+    customer_gstin_snapshot VARCHAR(30),
+
+    customer_contact_snapshot TEXT,
+
+    customer_mobile_snapshot VARCHAR(30),
+
+    customer_email_snapshot TEXT
 );
 
 CREATE TABLE invoice_items (
@@ -206,7 +236,31 @@ CREATE TABLE invoice_items (
 
     gst_rate NUMERIC(5,2),
 
-    amount NUMERIC(18,2)
+    amount NUMERIC(18,2),
+
+    taxable_amount NUMERIC(18,2),
+
+    cgst_rate NUMERIC(5,2),
+
+    sgst_rate NUMERIC(5,2),
+
+    igst_rate NUMERIC(5,2),
+
+    cgst_amount NUMERIC(18,2),
+
+    sgst_amount NUMERIC(18,2),
+
+    igst_amount NUMERIC(18,2),
+
+    is_gst_inclusive BOOLEAN DEFAULT false,
+
+    item_name_snapshot TEXT,
+
+    hsn_code_snapshot VARCHAR(50),
+
+    unit_snapshot VARCHAR(50),
+
+    mrp_snapshot NUMERIC(18,2)
 );
 
 CREATE TABLE invoice_links (
