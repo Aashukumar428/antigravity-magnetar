@@ -1,0 +1,154 @@
+.
+├── PROJECT_MILESTONE.md
+├── README.md
+├── assets
+│   ├── icons
+│   ├── images
+│   └── logos
+├── backend
+│   ├── config
+│   │   └── db.js
+│   ├── controllers
+│   │   ├── brandController.js
+│   │   ├── categoryController.js
+│   │   ├── companyController.js
+│   │   ├── customerPricingController.js
+│   │   ├── documentPreviewController.js
+│   │   ├── documentTemplateController.js
+│   │   ├── hsnController.js
+│   │   ├── invoiceController.js
+│   │   ├── itemController.js
+│   │   ├── itemPriceController.js
+│   │   ├── partyAddressController.js
+│   │   ├── partyContactController.js
+│   │   ├── partyController.js
+│   │   ├── partyGstController.js
+│   │   ├── partyTypeController.js
+│   │   ├── paymentController.js
+│   │   ├── priceListController.js
+│   │   ├── quotationController.js
+│   │   ├── renderController.js
+│   │   ├── sacController.js
+│   │   ├── salesOrderController.js
+│   │   └── unitController.js
+│   ├── helpers
+│   │   ├── amountInWords.js
+│   │   ├── numberSeries.js
+│   │   ├── renderHelpers.js
+│   │   ├── renderHelpers_backup_v3.js
+│   │   ├── renderRules.js
+│   │   └── renderSettings.js
+│   ├── middleware
+│   ├── models
+│   ├── routes
+│   │   ├── brandRoutes.js
+│   │   ├── categoryRoutes.js
+│   │   ├── companyRoutes.js
+│   │   ├── customerPricingRoutes.js
+│   │   ├── documentPreviewRoutes.js
+│   │   ├── documentTemplateRoutes.js
+│   │   ├── hsnRoutes.js
+│   │   ├── invoiceRoutes.js
+│   │   ├── itemPriceRoutes.js
+│   │   ├── itemRoutes.js
+│   │   ├── partyAddressRoutes.js
+│   │   ├── partyContactRoutes.js
+│   │   ├── partyGstRoutes.js
+│   │   ├── partyRoutes.js
+│   │   ├── partyTypeRoutes.js
+│   │   ├── paymentRoutes.js
+│   │   ├── priceListRoutes.js
+│   │   ├── quotationRoutes.js
+│   │   ├── renderRoutes.js
+│   │   ├── sacRoutes.js
+│   │   ├── salesOrderRoutes.js
+│   │   └── unitRoutes.js
+│   ├── server.js
+│   ├── services
+│   │   ├── brandService.js
+│   │   ├── categoryService.js
+│   │   ├── customerPricingService.js
+│   │   ├── documentPreviewService.js
+│   │   ├── documentTemplateService.js
+│   │   ├── hsnService.js
+│   │   ├── itemPriceService.js
+│   │   ├── itemService.js
+│   │   ├── partyAddressService.js
+│   │   ├── partyContactService.js
+│   │   ├── partyGstService.js
+│   │   ├── partyService.js
+│   │   ├── partyTypeService.js
+│   │   ├── priceListService.js
+│   │   ├── quotationService.js
+│   │   ├── renderService.js
+│   │   ├── renderService_backup_v1.js
+│   │   ├── renderService_backup_v3.js
+│   │   ├── sacService.js
+│   │   ├── salesOrderService.js
+│   │   ├── salesOrderService_backup_v1.js
+│   │   └── unitService.js
+│   ├── testAmountWords.js
+│   ├── testConnection.js
+│   ├── testNumberSeries.js
+│   ├── utils
+│   └── validators
+├── database
+│   ├── schema
+│   │   └── schema.sql
+│   ├── seed
+│   │   └── data
+│   │       ├── customers.json
+│   │       ├── invoices.json
+│   │       ├── items.json
+│   │       ├── payments.json
+│   │       ├── quotations.json
+│   │       ├── salesOrders.json
+│   │       └── suppliers.json
+│   └── sql
+│       ├── 001_core_schema.sql
+│       ├── 002_party_schema.sql
+│       ├── 003A_indexes.sql
+│       ├── 003B_support_tables.sql
+│       ├── 003_items_inventory_schema.sql
+│       ├── 004_transaction_engine.sql
+│       ├── 005_number_series.sql
+│       ├── 006_document_engine.sql
+│       ├── 007_document_template_engine.sql
+│       ├── 008_quotation_render_settings.sql
+│       ├── 009_discount_percentage.sql
+│       ├── 009_gst_split_support.sql
+│       ├── 010_sample_items.sql
+│       └── 011_sales_order_upgrade_v2.sql
+├── docs
+│   ├── DATABASE_V1.md
+│   ├── DOCUMENT_RENDER_ENGINE_V2.md
+│   ├── DOCUMENT_TEMPLATE_DATABASE_V1.md
+│   ├── DOCUMENT_TEMPLATE_ENGINE_V1.md
+│   ├── ERP_ARCHITECTURE.md
+│   ├── ER_DIAGRAM_V1.md
+│   ├── ITEMS_PRICING_INVENTORY_V1.md
+│   ├── MASTER_ENUMS_V1.md
+│   ├── QUOTATION_DATABASE_ARCHITECTURE_V1.md
+│   ├── QUOTATION_DOCUMENT_ENGINE_V1.md
+│   ├── QUOTATION_RENDER_RULES_V1.md
+│   ├── QUOTATION_WORKFLOW_V1.md
+│   ├── SALES_PURCHASE_FLOW_V1.md
+│   ├── TABLES_MASTER_V1.md
+│   ├── TRANSACTIONS_SALES_PURCHASE_V1.md
+│   ├── exports
+│   └── templates
+├── frontend
+│   ├── components
+│   ├── index.html
+│   ├── js
+│   │   └── app.js
+│   ├── layouts
+│   ├── pages
+│   └── styles
+│       └── main.css
+├── package-lock.json
+├── package.json
+├── scripts
+└── tree.txt
+
+30 directories, 122 files

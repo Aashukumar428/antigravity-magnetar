@@ -59,6 +59,26 @@ async (req, res) => {
     }
 };
 
+exports.convertToSalesOrder =
+async (req, res) => {
+
+    try {
+
+        const data =
+        await quotationService.convertToSalesOrder(
+            req.params.id
+        );
+
+        res.status(201).json(data);
+
+    } catch(error){
+
+        res.status(500).json({
+            error: error.message
+        });
+    }
+};
+
 exports.deleteQuotation =
 async (req, res) => {
 

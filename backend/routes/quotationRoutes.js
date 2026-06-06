@@ -12,6 +12,8 @@ const {
 
     createQuotation,
 
+    convertToSalesOrder,
+
     deleteQuotation
 
 }
@@ -33,6 +35,11 @@ router.get(
 router.post(
     "/",
     createQuotation
+);
+
+router.post(
+    "/:id/convert-to-sales-order",
+    convertToSalesOrder
 );
 
 router.delete(

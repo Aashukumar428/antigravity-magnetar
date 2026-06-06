@@ -619,14 +619,9 @@ LIMIT 1
         ]
         );
 
-        await client.query(
-            "COMMIT"
-        );
-
-        console.log(
-            "COMMIT SUCCESS"
-        );
-
+        console.log("SO NUMBER:", salesOrderNumber);
+        await client.query("COMMIT");
+        console.log("COMMIT SUCCESS");
         return finalQuotation.rows[0];
 
     }
@@ -639,6 +634,367 @@ LIMIT 1
         throw error;
     }
     finally{
+
+        client.release();
+    }
+};
+
+exports.convertToSalesOrder =
+async (quotationId) => {
+
+    const client =
+    await pool.connect();
+
+    try {
+
+        await client.query(
+            "BEGIN"
+        );
+
+        const quotationResult =
+        await client.query(
+        `
+        SELECT *
+        FROM quotations
+        WHERE quotation_id = $1
+        `,
+        [quotationId]
+        );
+
+        if(
+            quotationResult.rows.length === 0
+        ){
+            throw new Error(
+                "Quotation not found"
+            );
+        }
+
+        const quotation =
+        quotationResult.rows[0];
+
+        if(
+            quotation.status ===
+            "CANCELLED"
+        ){
+            throw new Error(
+                "Cancelled quotation cannot be converted"
+            );
+        }
+
+        if(
+            quotation.status ===
+            "CONVERTED"
+        ){
+            throw new Error(
+                "Quotation already converted"
+            );
+        }
+
+        const quotationItemsResult = await client.query(
+            `
+            SELECT *
+            FROM quotation_items
+            WHERE quotation_id = $1
+            ORDER BY quotation_item_id
+            `,
+            [quotationId]
+        );
+
+        const transactionResult = await client.query(
+            `
+            SELECT *
+            FROM transactions
+            WHERE transaction_id = $1
+            `,
+            [quotation.transaction_id]
+        );
+
+        const transaction = transactionResult.rows[0];
+
+        const salesOrderNumber = await generateNumber(
+            transaction.company_id,
+            "SALES_ORDER"
+        );
+
+        const newTransactionResult = await client.query(
+            `
+            INSERT INTO transactions
+            (
+                company_id,
+                transaction_no,
+                transaction_type,
+                party_id,
+                transaction_date,
+                status,
+                remarks
+            )
+            VALUES
+            (
+                $1,$2,$3,$4,$5,$6,$7
+            )
+            RETURNING *
+            `,
+            [
+                transaction.company_id,
+                salesOrderNumber,
+                "SALES_ORDER",
+                quotation.party_id,
+                new Date(),
+                "DRAFT",
+                quotation.remarks
+            ]
+        );
+
+        const newTransaction = newTransactionResult.rows[0];
+
+        const salesOrderResult =
+        await client.query(
+        `
+        INSERT INTO sales_orders
+        (
+            transaction_id,
+            sales_order_number,
+            party_id,
+            order_source,
+            order_date,
+            status,
+
+            subtotal,
+            discount,
+            gst_amount,
+            grand_total,
+
+            remarks,
+
+            round_off,
+            amount_in_words,
+
+            gst_mode,
+            gst_display_mode,
+
+            customer_name_snapshot,
+            customer_legal_name_snapshot,
+            customer_address_snapshot,
+            customer_city_snapshot,
+            customer_state_snapshot,
+            customer_state_code_snapshot,
+            customer_pincode_snapshot,
+            customer_gstin_snapshot,
+            customer_contact_snapshot,
+            customer_mobile_snapshot,
+            customer_email_snapshot
+        )
+        VALUES
+        (
+            $1,$2,$3,$4,$5,$6,
+            $7,$8,$9,$10,
+            $11,
+            $12,$13,
+            $14,$15,
+            $16,$17,$18,$19,$20,
+            $21,$22,$23,$24,$25,$26
+        )
+        RETURNING *
+        `,
+        [
+            newTransaction.transaction_id,
+            salesOrderNumber,
+            quotation.party_id,
+            "QUOTATION",
+            new Date(),
+            "DRAFT",
+
+            quotation.subtotal,
+            quotation.discount,
+            quotation.gst_amount,
+            quotation.grand_total,
+
+            quotation.remarks,
+
+            quotation.round_off,
+            quotation.amount_in_words,
+
+            quotation.gst_mode,
+            quotation.gst_display_mode,
+
+            quotation.customer_name_snapshot,
+            quotation.customer_legal_name_snapshot,
+            quotation.customer_address_snapshot,
+            quotation.customer_city_snapshot,
+            quotation.customer_state_snapshot,
+            quotation.customer_state_code_snapshot,
+            quotation.customer_pincode_snapshot,
+            quotation.customer_gstin_snapshot,
+            quotation.customer_contact_snapshot,
+            quotation.customer_mobile_snapshot,
+            quotation.customer_email_snapshot
+        ]
+        );
+
+        const salesOrder =
+        salesOrderResult.rows[0];
+
+        for(
+            const quotationItem
+            of quotationItemsResult.rows
+        ){
+
+            await client.query(
+            `
+            INSERT INTO sales_order_items
+            (
+                sales_order_id,
+                item_type,
+                item_id,
+
+                qty,
+                rate,
+                discount,
+                gst_rate,
+
+                amount,
+
+                taxable_amount,
+
+                cgst_rate,
+                sgst_rate,
+                igst_rate,
+
+                cgst_amount,
+                sgst_amount,
+                igst_amount,
+
+                is_gst_inclusive,
+
+                item_name_snapshot,
+                hsn_code_snapshot,
+                unit_snapshot,
+                mrp_snapshot
+            )
+            VALUES
+            (
+                $1,$2,$3,
+                $4,$5,$6,$7,
+                $8,
+                $9,
+                $10,$11,$12,
+                $13,$14,$15,
+                $16,
+                $17,$18,$19,$20
+            )
+            `,
+            [
+                salesOrder.sales_order_id,
+
+                quotationItem.item_type,
+                quotationItem.item_id,
+
+                quotationItem.qty,
+                quotationItem.rate,
+                quotationItem.discount,
+                quotationItem.gst_rate,
+
+                quotationItem.amount,
+
+                quotationItem.taxable_amount,
+
+                quotationItem.cgst_rate,
+                quotationItem.sgst_rate,
+                quotationItem.igst_rate,
+
+                quotationItem.cgst_amount,
+                quotationItem.sgst_amount,
+                quotationItem.igst_amount,
+
+                quotationItem.is_gst_inclusive,
+
+                quotationItem.item_name_snapshot,
+                quotationItem.hsn_code_snapshot,
+                quotationItem.unit_snapshot,
+                quotationItem.mrp_snapshot
+            ]
+            );
+        }
+
+        await client.query(
+        `
+        INSERT INTO sales_order_links
+        (
+            sales_order_id,
+            quotation_id
+        )
+        VALUES
+        (
+            $1,
+            $2
+        )
+        `,
+        [
+            salesOrder.sales_order_id,
+            quotation.quotation_id
+        ]
+        );
+
+        await client.query(
+        `
+        UPDATE quotations
+        SET status = 'CONVERTED'
+        WHERE quotation_id = $1
+        `,
+        [
+            quotation.quotation_id
+        ]
+        );
+
+        await client.query(
+        `
+        INSERT INTO transaction_timeline
+        (
+            transaction_id,
+            event_type,
+            event_description
+        )
+        VALUES
+        (
+            $1,
+            $2,
+            $3
+        )
+        `,
+        [
+            quotation.transaction_id,
+            "CONVERTED_TO_SO",
+            `Converted to ${salesOrder.sales_order_number}`
+        ]
+        );
+
+        await client.query("COMMIT");
+
+        return {
+            success: true,
+
+            quotation_id:
+                quotation.quotation_id,
+
+            sales_order_id:
+                salesOrder.sales_order_id,
+
+            sales_order_number:
+                salesOrder.sales_order_number,
+
+            items_copied:
+                quotationItemsResult.rows.length
+        };
+
+    } catch(error){
+
+        await client.query(
+            "ROLLBACK"
+        );
+
+        throw error;
+
+    } finally {
 
         client.release();
     }
