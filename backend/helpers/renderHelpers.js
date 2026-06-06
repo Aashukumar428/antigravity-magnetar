@@ -25,7 +25,8 @@ function formatCurrency(
 
 function buildHeader(
     company,
-    quotation
+    quotation,
+    documentTitle = "QUOTATION"
 ){
 
     return `
@@ -36,7 +37,7 @@ function buildHeader(
         </h1>
 
         <h2>
-            QUOTATION
+            ${documentTitle}
         </h2>
 
         <p>

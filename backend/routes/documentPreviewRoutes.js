@@ -4,7 +4,8 @@ const router =
 express.Router();
 
 const {
-    getQuotationPreview
+    getQuotationPreview,
+    getInvoicePreview
 }
 =
 require(
@@ -14,6 +15,11 @@ require(
 router.get(
     "/quotation/:id",
     getQuotationPreview
+);
+
+router.get(
+    "/invoice/:id",
+    getInvoicePreview
 );
 
 module.exports = router;

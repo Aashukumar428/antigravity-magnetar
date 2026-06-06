@@ -5,7 +5,8 @@ const router =
 express.Router();
 
 const {
-renderQuotation
+renderQuotation,
+renderInvoice
 }
 =
 require(
@@ -15,6 +16,11 @@ require(
 router.get(
 "/quotation/:id",
 renderQuotation
+);
+
+router.get(
+"/invoice/:id",
+renderInvoice
 );
 
 module.exports =

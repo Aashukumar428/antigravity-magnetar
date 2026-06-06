@@ -147,3 +147,147 @@ exports.getQuotationPreview = async (
         }
     };
 };
+
+exports.getInvoicePreview = async (
+    invoiceId
+) => {
+
+    const invoiceResult =
+    await pool.query(
+    `
+    SELECT *
+    FROM invoices
+    WHERE invoice_id = $1
+    `,
+    [invoiceId]
+    );
+
+    if(
+        invoiceResult.rows.length === 0
+    ){
+        throw new Error(
+            "Invoice Not Found"
+        );
+    }
+
+    const invoice =
+    invoiceResult.rows[0];
+
+    const partyResult =
+    await pool.query(
+    `
+    SELECT *
+    FROM parties
+    WHERE party_id = $1
+    `,
+    [
+        invoice.party_id
+    ]
+    );
+
+    const itemsResult =
+    await pool.query(
+    `
+    SELECT *
+    FROM invoice_items
+    WHERE invoice_id = $1
+    ORDER BY invoice_item_id
+    `,
+    [invoiceId]
+    );
+
+    const templateResult =
+    await pool.query(
+    `
+    SELECT *
+    FROM document_templates
+    WHERE template_id = 1
+    `
+    );
+
+    const sectionsResult =
+    await pool.query(
+    `
+    SELECT *
+    FROM document_template_sections
+    WHERE template_id = 1
+    ORDER BY display_order
+    `
+    );
+
+    const columnsResult =
+    await pool.query(
+    `
+    SELECT *
+    FROM document_template_columns
+    WHERE template_id = 1
+    ORDER BY display_order
+    `
+    );
+
+    const termsResult =
+    await pool.query(
+    `
+    SELECT *
+    FROM document_template_terms
+    WHERE template_id = 1
+    ORDER BY display_order
+    `
+    );
+
+    const settingsResult =
+    await pool.query(
+    `
+    SELECT *
+    FROM document_template_settings
+    WHERE template_id = 1
+    `
+    );
+
+    return {
+
+        template:
+        templateResult.rows[0],
+
+        settings:
+        settingsResult.rows,
+
+        sections:
+        sectionsResult.rows,
+
+        columns:
+        columnsResult.rows,
+
+        invoice,
+
+        customer:
+        partyResult.rows[0],
+
+        items:
+        itemsResult.rows,
+
+        terms:
+        termsResult.rows,
+
+        summary: {
+
+            subtotal:
+            invoice.subtotal,
+
+            discount:
+            invoice.discount,
+
+            gst_amount:
+            invoice.gst_amount,
+
+            round_off:
+            invoice.round_off,
+
+            grand_total:
+            invoice.grand_total,
+
+            amount_in_words:
+            invoice.amount_in_words
+        }
+    };
+};

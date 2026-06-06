@@ -24,3 +24,25 @@ async (req,res) => {
         });
     }
 };
+
+exports.getInvoicePreview =
+async (req,res) => {
+
+    try {
+
+        const data =
+        await documentPreviewService
+        .getInvoicePreview(
+            req.params.id
+        );
+
+        res.json(data);
+
+    }
+    catch(error){
+
+        res.status(500).json({
+            error:error.message
+        });
+    }
+};

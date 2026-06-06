@@ -24,3 +24,25 @@ async (req,res) => {
         );
     }
 };
+
+exports.renderInvoice =
+async (req,res) => {
+
+    try {
+
+        const html =
+        await renderService
+        .renderInvoice(
+            req.params.id
+        );
+
+        res.send(html);
+
+    }
+    catch(error){
+
+        res.status(500).send(
+            error.message
+        );
+    }
+};
