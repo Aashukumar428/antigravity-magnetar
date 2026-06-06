@@ -4,7 +4,10 @@ const {
     generateNumber
 } = require("../helpers/numberSeries");
 
-exports.convertToInvoice = async (salesOrderId) => {
+exports.convertToInvoice = async (
+    salesOrderId,
+    invoiceData = {}
+) => {
 
     const client = await pool.connect();
 
@@ -31,6 +34,32 @@ exports.convertToInvoice = async (salesOrderId) => {
 
         const salesOrder =
         salesOrderResult.rows[0];
+
+        const {
+
+            invoice_date,
+
+            due_date,
+
+            place_of_supply,
+
+            place_of_supply_code,
+
+            dispatch_from,
+
+            delivery_address_snapshot,
+
+            company_bank_account_id,
+
+            invoice_type = "NORMAL",
+
+            general_terms_enabled = true,
+
+            additional_terms_json = []
+
+        }
+        =
+        invoiceData;
 
         const existingInvoice =
         await client.query(
@@ -103,82 +132,115 @@ exports.convertToInvoice = async (salesOrderId) => {
         .transaction_id;
 
         const invoiceResult =
-        await client.query(
-        `
-        INSERT INTO invoices
-        (
-            transaction_id,
-            invoice_number,
-            party_id,
-            invoice_date,
-            status,
+await client.query(
+`
+INSERT INTO invoices
+(
+    transaction_id,
+    invoice_number,
+    party_id,
+    invoice_date,
+    status,
 
-            subtotal,
-            discount,
-            gst_amount,
-            grand_total,
-            balance_due,
+    subtotal,
+    discount,
+    gst_amount,
+    grand_total,
+    balance_due,
 
-            round_off,
-            amount_in_words,
+    round_off,
+    amount_in_words,
 
-            gst_mode,
-            gst_display_mode,
+    gst_mode,
+    gst_display_mode,
 
-            customer_name_snapshot,
-            customer_legal_name_snapshot,
-            customer_address_snapshot,
-            customer_city_snapshot,
-            customer_state_snapshot,
-            customer_state_code_snapshot,
-            customer_pincode_snapshot,
-            customer_gstin_snapshot,
-            customer_contact_snapshot,
-            customer_mobile_snapshot,
-            customer_email_snapshot
-        )
-        VALUES
-        (
-            $1,$2,$3,CURRENT_DATE,$4,
-            $5,$6,$7,$8,$9,
-            $10,$11,
-            $12,$13,
-            $14,$15,$16,$17,$18,
-            $19,$20,$21,$22,$23,$24
-        )
-        RETURNING *
-        `,
-        [
-            invoiceTransactionId,
-            invoiceNumber,
-            salesOrder.party_id,
-            "DRAFT",
+    customer_name_snapshot,
+    customer_legal_name_snapshot,
+    customer_address_snapshot,
+    customer_city_snapshot,
+    customer_state_snapshot,
+    customer_state_code_snapshot,
+    customer_pincode_snapshot,
+    customer_gstin_snapshot,
+    customer_contact_snapshot,
+    customer_mobile_snapshot,
+    customer_email_snapshot,
 
-            salesOrder.subtotal,
-            salesOrder.discount,
-            salesOrder.gst_amount,
-            salesOrder.grand_total,
-            salesOrder.grand_total,
+    due_date,
+    place_of_supply,
+    place_of_supply_code,
+    dispatch_from,
+    delivery_address_snapshot,
+    company_bank_account_id,
+    invoice_type,
+    general_terms_enabled,
+    additional_terms_json
+)
+VALUES
+(
+    $1,$2,$3,
+    COALESCE($4,CURRENT_DATE),
+    $5,
 
-            salesOrder.round_off,
-            salesOrder.amount_in_words,
+    $6,$7,$8,$9,$10,
 
-            salesOrder.gst_mode,
-            salesOrder.gst_display_mode,
+    $11,$12,
 
-            salesOrder.customer_name_snapshot,
-            salesOrder.customer_legal_name_snapshot,
-            salesOrder.customer_address_snapshot,
-            salesOrder.customer_city_snapshot,
-            salesOrder.customer_state_snapshot,
-            salesOrder.customer_state_code_snapshot,
-            salesOrder.customer_pincode_snapshot,
-            salesOrder.customer_gstin_snapshot,
-            salesOrder.customer_contact_snapshot,
-            salesOrder.customer_mobile_snapshot,
-            salesOrder.customer_email_snapshot
-        ]
-        );
+    $13,$14,
+
+    $15,$16,$17,$18,$19,
+    $20,$21,$22,$23,$24,$25,
+
+    $26,$27,$28,$29,$30,
+    $31,$32,$33,$34
+)
+RETURNING *
+`,
+[
+    invoiceTransactionId,
+    invoiceNumber,
+    salesOrder.party_id,
+
+    invoice_date || null,
+
+    "DRAFT",
+
+    salesOrder.subtotal,
+    salesOrder.discount,
+    salesOrder.gst_amount,
+    salesOrder.grand_total,
+    salesOrder.grand_total,
+
+    salesOrder.round_off,
+    salesOrder.amount_in_words,
+
+    salesOrder.gst_mode,
+    salesOrder.gst_display_mode,
+
+    salesOrder.customer_name_snapshot,
+    salesOrder.customer_legal_name_snapshot,
+    salesOrder.customer_address_snapshot,
+    salesOrder.customer_city_snapshot,
+    salesOrder.customer_state_snapshot,
+    salesOrder.customer_state_code_snapshot,
+    salesOrder.customer_pincode_snapshot,
+    salesOrder.customer_gstin_snapshot,
+    salesOrder.customer_contact_snapshot,
+    salesOrder.customer_mobile_snapshot,
+    salesOrder.customer_email_snapshot,
+
+    due_date,
+    place_of_supply,
+    place_of_supply_code,
+    dispatch_from,
+    delivery_address_snapshot,
+    company_bank_account_id,
+    invoice_type,
+    general_terms_enabled,
+    JSON.stringify(additional_terms_json)
+]
+);
+
 
         const invoiceId =
         invoiceResult.rows[0].invoice_id;

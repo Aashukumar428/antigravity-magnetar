@@ -8,7 +8,8 @@ async (req, res) => {
 
         const data =
         await invoiceService.convertToInvoice(
-            req.params.id
+            req.params.id,
+            req.body
         );
 
         res.status(201).json(data);
