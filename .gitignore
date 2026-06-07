@@ -1,0 +1,7 @@
+pre_regression_test_backup.sql
+
+*.sql
+
+node_modules/
+
+.env
