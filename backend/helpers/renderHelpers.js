@@ -25,23 +25,125 @@ function formatCurrency(
 
 function buildHeader(
     company,
-    quotation,
+    document,
     documentTitle = "QUOTATION"
 ){
+
+    const companyName =
+    document.company_name_snapshot
+    ||
+    company.company_name
+    ||
+    "";
+
+    const legalName =
+    document.company_legal_name_snapshot
+    ||
+    company.legal_name
+    ||
+    "";
+
+    const gstin =
+    document.company_gstin_snapshot
+    ||
+    company.gstin
+    ||
+    "";
+
+    const pan =
+    document.company_pan_snapshot
+    ||
+    company.pan
+    ||
+    "";
+
+    const mobile =
+    document.company_mobile_snapshot
+    ||
+    company.mobile
+    ||
+    "";
+
+    const email =
+    document.company_email_snapshot
+    ||
+    company.email
+    ||
+    "";
+
+    const website =
+    document.company_website_snapshot
+    ||
+    company.website
+    ||
+    "";
+
+    const address =
+    document.company_address_snapshot
+    ||
+    company.address
+    ||
+    "";
+
+    const city =
+    document.company_city_snapshot
+    ||
+    company.city
+    ||
+    "";
+
+    const state =
+    document.company_state_snapshot
+    ||
+    company.state
+    ||
+    "";
+
+    const pincode =
+    document.company_pincode_snapshot
+    ||
+    company.pincode
+    ||
+    "";
+
+    const documentNumber =
+    document.quotation_number ||
+    document.invoice_number ||
+    "";
 
     return `
     <div class="header">
 
         <h1>
-            ${company.company_name}
+            ${companyName}
         </h1>
+
+        <p>
+            ${legalName || ""}
+            <br>
+            ${company.address || ""}
+            <br>
+            ${company.city || ""}
+            ${company.state || ""}
+            ${company.pincode || ""}
+            <br>
+            GSTIN: ${gstin || ""}
+            <br>
+            PAN: ${company.pan || ""}
+            <br>
+            Mobile: ${company.mobile || ""}
+            <br>
+            Email: ${company.email || ""}
+            <br>
+            Website: ${company.website || ""}
+        </p>
 
         <h2>
             ${documentTitle}
         </h2>
 
         <p>
-            ${quotation.quotation_number}
+            ${documentNumber}
         </p>
 
     </div>
@@ -184,6 +286,18 @@ function buildItemTable(
 
     let rowsHtml = "";
 
+    if(items.length === 0)
+{
+    rowsHtml =
+    `
+    <tr>
+        <td colspan="20">
+            No Items Found
+        </td>
+    </tr>
+    `;
+}
+
     items.forEach(
     (
         item,
@@ -197,7 +311,15 @@ function buildItemTable(
 
         gstTotal +=
         Number(
-            item.gst_amount || 0
+            item.cgst_amount || 0
+        )
+        +
+        Number(
+            item.sgst_amount || 0
+        )
+        +
+        Number(
+            item.igst_amount || 0
         );
 
         amountTotal +=
@@ -253,7 +375,9 @@ function buildItemTable(
 
         rowsHtml += `
             <td>
-            ${item.rate}
+            ₹ ${formatCurrency(
+                item.rate
+            )}
             </td>
         `;
 
@@ -261,7 +385,9 @@ function buildItemTable(
 
             rowsHtml += `
             <td>
-            ${item.discount || 0}
+            ₹ ${formatCurrency(
+                item.discount || 0
+            )}
             </td>
             `;
         }
@@ -322,7 +448,11 @@ function buildItemTable(
 
             <td>
             ₹ ${formatCurrency(
-                item.gst_amount
+                Number(item.cgst_amount || 0)
+                +
+                Number(item.sgst_amount || 0)
+                +
+                Number(item.igst_amount || 0)
             )}
             </td>
 
@@ -500,9 +630,15 @@ function buildSummaryTable(
     let gstBreakupHtml = "";
 
     if(
-        rules.isSplitGST(
-            quotation
-        )
+    rules.isSplitGST(
+        quotation
+    )
+    &&
+    (
+        totalCGST > 0
+        ||
+        totalSGST > 0
+    )
     ){
 
         const firstItem =

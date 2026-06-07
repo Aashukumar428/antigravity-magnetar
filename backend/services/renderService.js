@@ -260,6 +260,18 @@ exports.renderInvoice = async (
     invoiceId
 ) => {
 
+    const itemsResult =
+    await pool.query(
+    `
+    SELECT *
+    FROM invoice_items
+    WHERE invoice_id = $1
+    ORDER BY invoice_item_id
+    `,
+    [invoiceId]
+    );
+
+
     const invoiceResult =
     await pool.query(
     `
@@ -280,6 +292,26 @@ exports.renderInvoice = async (
 
     const invoice =
     invoiceResult.rows[0];
+
+    let bank = null;
+
+if(invoice.company_bank_account_id){
+
+    const bankResult =
+    await pool.query(
+    `
+    SELECT *
+    FROM company_bank_accounts
+    WHERE company_bank_account_id = $1
+    `,
+    [
+        invoice.company_bank_account_id
+    ]
+    );
+
+    bank =
+    bankResult.rows[0];
+}
 
     const transactionResult =
     await pool.query(
@@ -306,25 +338,73 @@ exports.renderInvoice = async (
     ]
     );
 
-    const itemsResult =
-    await pool.query(
-    `
-    SELECT *
-    FROM invoice_items
-    WHERE invoice_id = $1
-    ORDER BY invoice_item_id
-    `,
-    [invoiceId]
-    );
+    
+    const company = {
 
-    const company =
-    companyResult.rows[0];
+    company_name:
+    invoice.company_name_snapshot
+    ||
+    companyResult.rows[0].company_name,
+
+    legal_name:
+    invoice.company_legal_name_snapshot
+    ||
+    companyResult.rows[0].legal_name,
+
+    gstin:
+    invoice.company_gstin_snapshot
+    ||
+    companyResult.rows[0].gstin,
+
+    pan:
+    invoice.company_pan_snapshot
+    ||
+    companyResult.rows[0].pan,
+
+    mobile:
+    invoice.company_mobile_snapshot
+    ||
+    companyResult.rows[0].mobile,
+
+    email:
+    invoice.company_email_snapshot
+    ||
+    companyResult.rows[0].email,
+
+    website:
+    invoice.company_website_snapshot
+    ||
+    companyResult.rows[0].website,
+
+    address:
+    invoice.company_address_snapshot
+    ||
+    companyResult.rows[0].address,
+
+    city:
+    invoice.company_city_snapshot
+    ||
+    companyResult.rows[0].city,
+
+    state:
+    invoice.company_state_snapshot
+    ||
+    companyResult.rows[0].state,
+
+    pincode:
+    invoice.company_pincode_snapshot
+    ||
+    companyResult.rows[0].pincode
+    };
 
     const itemTableHtml =
     buildItemTable(
         invoice,
         itemsResult.rows
     );
+
+    const additionalTerms =
+invoice.additional_terms_json || [];
 
     return `
 <!DOCTYPE html>
@@ -377,6 +457,11 @@ width:350px;
 margin-left:auto;
 }
 
+.summary td:last-child{
+text-align:right;
+white-space:nowrap;
+}
+
 .summary td{
 padding:6px;
 }
@@ -406,7 +491,8 @@ text-align:right;
 
 ${buildHeader(
     company,
-    invoice
+    invoice,
+    "TAX INVOICE"
 )}
 
 <table class="info-table">
@@ -435,6 +521,31 @@ ${invoice.invoice_date
 
 <br>
 
+<b>Due Date:</b>
+${invoice.due_date || "-"}
+
+<br>
+
+<b>Place Of Supply:</b>
+${invoice.place_of_supply || "-"}
+(
+${invoice.place_of_supply_code || "-"}
+)
+
+<br>
+
+<b>Dispatch From:</b>
+${invoice.dispatch_from || "-"}
+<br>
+<b>Delivery Address:</b>
+${invoice.delivery_address_snapshot || "-"}
+<br>
+
+<b>Invoice Type:</b>
+${invoice.invoice_type || "NORMAL"}
+
+<br>
+
 <div class="status-box">
 
 <b>Status:</b>
@@ -459,6 +570,52 @@ ${buildSummaryTable(
     invoice,
     itemsResult.rows
 )}
+
+${bank ? `
+<div class="bank-block">
+
+<b>Bank Details</b>
+
+<br>
+
+Bank :
+${bank?.bank_name || "-"}
+
+<br>
+
+A/C :
+${bank?.account_number || "-"}
+
+<br>
+
+IFSC :
+${bank?.ifsc || "-"}
+
+<br>
+
+UPI :
+${bank?.upi_id || "-"}
+</div>
+` : ""}
+
+${additionalTerms && additionalTerms.length > 0 ? `
+<div class="terms">
+
+<b>
+Additional Terms
+</b>
+
+<ul>
+
+${additionalTerms.map(
+term =>
+`<li>${term}</li>`
+).join("")}
+
+</ul>
+
+</div>
+` : ""}
 
 <div style="margin-top:20px;">
 

@@ -19,7 +19,7 @@ function showGSTBreakup(
 function showItemFooter(
     quotation
 ){
-    return quotation.show_item_footer === true;
+    return true;
 }
 
 function isMergedGST(
