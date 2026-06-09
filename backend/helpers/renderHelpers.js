@@ -273,9 +273,9 @@ function buildItemTable(
     else{
 
         headerHtml += `
-        <th>GST %</th>
+        <th>IGST %</th>
         <th>TAXABLE VALUE</th>
-        <th>GST AMOUNT</th>
+        <th>IGST AMOUNT</th>
         <th>AMOUNT</th>
         `;
     }

@@ -139,6 +139,86 @@ async (data) => {
             invoice_ids = []
         } = data;
 
+        // ========== VALIDATION FIRST (no inserts yet) ==========
+        let remainingAmount =
+        Number(amount_received);
+
+        let invoices = [];
+
+        if(invoice_ids.length){
+
+            const invoiceResult =
+            await client.query(
+            `
+            SELECT *
+            FROM invoices
+            WHERE invoice_id = ANY($1)
+            ORDER BY invoice_id
+            `,
+            [invoice_ids]
+            );
+
+            invoices =
+            invoiceResult.rows;
+
+            const payableInvoices =
+            invoices.filter(
+            invoice =>
+            Number(invoice.balance_due) > 0
+            );
+
+            if(
+                payableInvoices.length === 0
+            ){
+                throw new Error(
+                    "Selected invoices are already fully paid"
+                );
+            }
+
+            invoices =
+            payableInvoices;
+
+        }
+        else{
+
+            const invoiceResult =
+            await client.query(
+            `
+            SELECT *
+            FROM invoices
+            WHERE party_id = $1
+            AND balance_due > 0
+            ORDER BY invoice_date
+            `,
+            [party_id]
+            );
+
+            // ✅ FIX 1: Agar customer ke paas koi pending invoice nahi hai
+            if(invoiceResult.rows.length === 0){
+                throw new Error(
+                    "No pending invoices found for this customer"
+                );
+            }
+
+            invoices =
+            invoiceResult.rows;
+        }
+
+        // ✅ FIX 2: Overpayment rokna
+        const totalDue =
+        invoices.reduce(
+            (sum, inv) =>
+            sum + Number(inv.balance_due),
+            0
+        );
+
+        if(remainingAmount > totalDue){
+            throw new Error(
+                `Payment amount (${amount_received}) exceeds total outstanding (${totalDue})`
+            );
+        }
+
+        // ========== NOW DO INSERTS ==========
         const paymentNumber =
         await generateNumber(
             company_id,
@@ -213,55 +293,28 @@ async (data) => {
         paymentResult.rows[0]
         .payment_id;
 
-        let remainingAmount =
-        Number(amount_received);
-
-        let invoices = [];
-
-        if(invoice_ids.length){
-
-            const invoiceResult =
-            await client.query(
-            `
-            SELECT *
-            FROM invoices
-            WHERE invoice_id = ANY($1)
-            ORDER BY invoice_id
-            `,
-            [invoice_ids]
-            );
-
-            invoices =
-            invoiceResult.rows;
-
-        }
-        else{
-
-            const invoiceResult =
-            await client.query(
-            `
-            SELECT *
-            FROM invoices
-            WHERE party_id = $1
-            AND balance_due > 0
-            ORDER BY invoice_date
-            `,
-            [party_id]
-            );
-
-            invoices =
-            invoiceResult.rows;
-        }
-
+        // ========== ALLOCATIONS ==========
         for(const invoice of invoices){
 
             if(remainingAmount <= 0) break;
+
+            if(
+                Number(invoice.balance_due) <= 0
+            ){
+                continue;
+            }
 
             const allocatedAmount =
             Math.min(
                 remainingAmount,
                 Number(invoice.balance_due)
             );
+
+            if(
+                allocatedAmount <= 0
+            ){
+                continue;
+            }
 
             await client.query(
             `
