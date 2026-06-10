@@ -5,11 +5,12 @@ const router =
 express.Router();
 
 const {
-    getOutstandingReport
-}
-=
+    getOutstandingReport,
+    getCustomerStatement,
+    getAgingReport
+} =
 require(
-"../controllers/reportController"
+    "../controllers/reportController"
 );
 
 router.get(
@@ -17,5 +18,14 @@ router.get(
     getOutstandingReport
 );
 
-module.exports =
-router;
+router.get(
+    "/customer-statement/:partyId",
+    getCustomerStatement
+);
+
+router.get(
+    "/aging",
+    getAgingReport
+);
+
+module.exports = router;
