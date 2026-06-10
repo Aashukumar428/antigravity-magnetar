@@ -1,6 +1,13 @@
 const pool = require("../config/db");
 
 const {
+    createLedgerEntry
+} =
+require(
+    "../helpers/ledgerHelper"
+);
+
+const {
     generateNumber
 } = require("../helpers/numberSeries");
 
@@ -423,6 +430,19 @@ exports.convertToInvoice = async (
             "CONVERTED_TO_INVOICE",
             `Converted to ${invoiceNumber}`
         ]
+        );
+
+        await createLedgerEntry(
+            client,
+            salesOrder.company_id,
+            salesOrder.party_id,
+            "INVOICE",
+            invoiceTransactionId,
+            Number(
+                invoiceResult.rows[0]
+                .grand_total
+            ),
+            0
         );
 
         await client.query("COMMIT");
