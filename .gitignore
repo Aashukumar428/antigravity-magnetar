@@ -5,3 +5,4 @@ pre_regression_test_backup.sql
 node_modules/
 
 .env
+dist/
