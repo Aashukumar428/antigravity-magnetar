@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 import { Link, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ComingSoonModal from "./ComingSoonModal";
 
 const menuGroups = [
@@ -122,36 +122,24 @@ const menuGroups = [
 
 function Sidebar() {
   const location = useLocation();
-  const [modalOpen, setModalOpen] =
+const [modalOpen, setModalOpen] =
 useState(false);
 
-const [featureName, setFeatureName] =
-useState("");
+const activeComingSoonItem =
+menuGroups
+  .flatMap(
+    (group) => group.items
+  )
+  .find(
+    (item) =>
+      !item.enabled &&
+      item.path === location.pathname
+  );
 
-const [expandedItem, setExpandedItem] =
-useState(null);
-
-useEffect(
-  () => {
-    const activeComingSoonItem =
-    menuGroups
-      .flatMap(
-        (group) => group.items
-      )
-      .find(
-        (item) =>
-          !item.enabled &&
-          item.path === location.pathname
-      );
-
-    setExpandedItem(
-      activeComingSoonItem
-      ? activeComingSoonItem.label
-      : null
-    );
-  },
-  [location.pathname]
-);
+const expandedItem =
+activeComingSoonItem
+? activeComingSoonItem.label
+: null;
 
   return (
     <>
@@ -281,7 +269,7 @@ useEffect(
 
   <ComingSoonModal
     open={modalOpen}
-    feature={featureName}
+    feature={expandedItem || ""}
     onClose={() =>
       setModalOpen(false)
     }

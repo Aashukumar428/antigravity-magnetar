@@ -1,9 +1,183 @@
+import { useMemo, useState } from "react";
 import DashboardLayout from "../layouts/DashboardLayout";
+import CustomerFilters from "../components/CustomerFilters";
+import CustomerTable from "../components/CustomerTable";
+import CustomerDetailsPanel from "../components/CustomerDetailsPanel";
+import mockParties from "../data/mockParties";
+import { Users, UserCheck, AlertCircle, IndianRupee, ShoppingBag, Truck } from "lucide-react";
 
 function CustomersPage() {
+  const [selectedParty, setSelectedParty] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [partyType, setPartyType] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [flagFilter, setFlagFilter] = useState("All");
+  const [sortConfig, setSortConfig] = useState({ key: "party_name", direction: "asc" });
+  const [isTableExpanded, setIsTableExpanded] = useState(false);
+
+  const searchLower = searchTerm.trim().toLowerCase();
+
+  const filteredParties = useMemo(() => {
+    return mockParties
+      .filter((party) => {
+        const searchableFields = [
+          party.party_name,
+          party.party_type,
+          party.city,
+          party.mobile,
+          party.gstin,
+          party.email,
+          party.primary_contact,
+          party.address,
+        ]
+          .filter(Boolean)
+          .map((f) => f.toString().toLowerCase());
+
+        const matchesSearch = !searchLower || searchableFields.some((f) => f.includes(searchLower));
+        const matchesType = partyType === "All" || party.party_type === partyType;
+        const matchesStatus = statusFilter === "All" || party.party_status === statusFilter;
+        const matchesFlag =
+          flagFilter === "All" ||
+          (flagFilter === "GST" && Boolean(party.gstin)) ||
+          (flagFilter === "Outstanding" && party.outstanding > 0);
+
+        return matchesSearch && matchesType && matchesStatus && matchesFlag;
+      })
+      .sort((a, b) => {
+        let aVal = a[sortConfig.key] ?? "";
+        let bVal = b[sortConfig.key] ?? "";
+        if (typeof aVal === "number" && typeof bVal === "number") {
+          return sortConfig.direction === "asc" ? aVal - bVal : bVal - aVal;
+        }
+        aVal = aVal.toString().toLowerCase();
+        bVal = bVal.toString().toLowerCase();
+        return sortConfig.direction === "asc"
+          ? aVal.localeCompare(bVal)
+          : bVal.localeCompare(aVal);
+      });
+  }, [searchLower, partyType, statusFilter, flagFilter, sortConfig]);
+
+  const kpis = useMemo(() => {
+    const active = mockParties.filter((p) => p.party_status === "ACTIVE").length;
+    const overdue = mockParties.filter((p) => p.outstanding > 0 && p.payment_terms_days >= 60).length;
+    const outstanding = mockParties.reduce((sum, p) => sum + p.outstanding, 0);
+    const customers = mockParties.filter((p) => p.party_type === "Customer").length;
+    const suppliers = mockParties.filter((p) => p.party_type === "Supplier").length;
+    const distributors = mockParties.filter((p) => p.party_type === "Distributor").length;
+    return { total: mockParties.length, active, overdue, outstanding, customers, suppliers, distributors };
+  }, []);
+
+  const handleSort = (key) => {
+    setSortConfig((prev) => ({
+      key,
+      direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
+    }));
+  };
+
+  const handleSelectParty = (party) => {
+    if (selectedParty?.party_id === party.party_id) {
+      setSelectedParty(null);
+    } else {
+      setSelectedParty(party);
+    }
+  };
+
+  const toggleTableExpand = () => setIsTableExpanded((prev) => !prev);
+
   return (
     <DashboardLayout>
-      <h1>Customers Module</h1>
+      
+      <div className="customers-shell">
+        <div
+            className={`customers-page ${
+              isTableExpanded ? "table-expanded" : ""
+            } ${selectedParty ? "party-selected" : ""}`}
+          >
+          {/* Header – collapses in expand mode */}
+          <div className={`customers-page-header ${isTableExpanded ? "collapsed" : ""}`}>
+            <div className="header-title">
+              <h1>Parties</h1>
+              <p>Manage customers, suppliers and business entities</p>
+            </div>
+            <button className="new-party-btn">+ New Party</button>
+          </div>
+
+          {/* KPI Cards – collapses in expand mode */}
+          <div className={`customer-kpis ${isTableExpanded ? "collapsed" : ""}`}>
+            <div className="kpi-card">
+              <div className="kpi-icon"><Users size={20} /></div>
+              <div className="kpi-content">
+                <h4>Total Parties</h4>
+                <p>{kpis.total}</p>
+              </div>
+              <div className="kpi-stats">
+                <span><ShoppingBag size={12} /> {kpis.customers}</span>
+                <span><Truck size={12} /> {kpis.suppliers}</span>
+                <span>📦 {kpis.distributors}</span>
+              </div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-icon"><UserCheck size={20} /></div>
+              <div className="kpi-content">
+                <h4>Active</h4>
+                <p>{kpis.active}</p>
+              </div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-icon"><AlertCircle size={20} /></div>
+              <div className="kpi-content">
+                <h4>Overdue</h4>
+                <p>{kpis.overdue}</p>
+              </div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-icon"><IndianRupee size={20} /></div>
+              <div className="kpi-content">
+                <h4>Outstanding</h4>
+                <p>₹{kpis.outstanding.toLocaleString()}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Two‑column grid – right panel will align with left column's top */}
+          <div className="customers-grid">
+            {/* Left column – now contains filters AND table */}
+            <div className="customers-left-col">
+              {/* Filters moved inside left column */}
+              <CustomerFilters
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+                partyType={partyType}
+                onPartyTypeChange={setPartyType}
+                statusFilter={statusFilter}
+                onStatusFilterChange={setStatusFilter}
+                flagFilter={flagFilter}
+                onFlagFilterChange={setFlagFilter}
+              />
+              <div className="table-container">
+                <CustomerTable
+                  parties={filteredParties}
+                  selectedPartyId={selectedParty?.party_id}
+                  onSelect={handleSelectParty}
+                  onSort={handleSort}
+                  sortConfig={sortConfig}
+                  onExpand={toggleTableExpand}
+                  isExpanded={isTableExpanded}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {selectedParty && (
+          <div className="customers-right-col">
+            <CustomerDetailsPanel
+              party={selectedParty}
+              onClose={() => setSelectedParty(null)}
+            />
+          </div>
+        )}
+      </div>
     </DashboardLayout>
   );
 }
