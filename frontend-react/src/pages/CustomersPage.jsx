@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import CustomerFilters from "../components/CustomerFilters";
 import CustomerTable from "../components/CustomerTable";
-import CustomerDetailsPanel from "../components/CustomerDetailsPanel";
+//import CustomerDetailsPanel from "../components/CustomerDetailsPanel";
+import Customer360Panel from "../components/Customer360Panel";
 import mockParties from "../data/mockParties";
 import { Users, UserCheck, AlertCircle, IndianRupee, ShoppingBag, Truck, Box } from "lucide-react";
 
@@ -175,7 +176,7 @@ function CustomersPage() {
         
         {selectedParty && (
           <div className="customers-right-col">
-            <CustomerDetailsPanel
+            <Customer360Panel
               party={selectedParty}
               onClose={() => setSelectedParty(null)}
             />

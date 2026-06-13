@@ -814,7 +814,7 @@ body {
   right: 8px;
   top: 80px;
   bottom: 12px;
-  width: 370px;
+  width: 450px;
   background: white;
   border-left: 1px solid #e2e8f0;
   border-radius: 15px 0 0 15px;
@@ -823,6 +823,9 @@ body {
   overflow-x: hidden;
   padding: 24px;
   box-shadow: -4px 0 15px rgba(0,0,0,0.05);
+}
+.customers-page.party-selected{
+  width:calc(100% - 455px);
 }
 @media (max-width: 1400px) {
   .customers-right-col { width: 340px; }
@@ -1217,9 +1220,7 @@ body {
   z-index: 20;
 }
 
-.customers-page.party-selected{
-  width:calc(100% - 375px);
-}
+
 /* Expand mode – hide header and KPI, keep filters and table, allow right panel */
 .customers-page.table-expanded .customers-page-header,
 .customers-page.table-expanded .customer-kpis {
@@ -1285,4 +1286,620 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+/* ==========================================
+   CUSTOMER 360 TABS
+========================================== */
+
+.customer-tabs{
+  display:flex;
+  align-items:center;
+  gap:18px;
+
+  margin-top:12px;
+  margin-bottom:14px;
+
+  padding-bottom:10px;
+
+  border-bottom:1px solid #e5e7eb;
+}
+
+.customer-tab{
+  border:none;
+  background:none;
+
+  cursor:pointer;
+
+  font-size:13px;
+  font-weight:600;
+
+  color:#64748b;
+
+  padding:6px 0;
+
+  position:relative;
+
+  transition:.2s;
+}
+
+.customer-tab:hover{
+  color:#2563eb;
+}
+
+.customer-tab.active{
+  color:#2563eb;
+}
+
+.customer-tab.active::after{
+  content:"";
+
+  position:absolute;
+
+  left:0;
+  right:0;
+  bottom:-11px;
+
+  height:2px;
+
+  background:#2563eb;
+
+  border-radius:10px;
+}
+
+/* ==========================================
+   OVERVIEW TAB
+========================================== */
+
+.overview-metrics{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+
+  gap:10px;
+
+  margin-bottom:16px;
+}
+
+.overview-metric{
+  background:#ffffff;
+
+  border:1px solid #e5e7eb;
+
+  border-radius:14px;
+
+  padding:12px;
+}
+
+.overview-metric span{
+  display:block;
+
+  font-size:11px;
+
+  color:#64748b;
+
+  margin-bottom:6px;
+}
+
+.overview-metric strong{
+  color:#0f172a;
+
+  font-size:22px;
+
+  font-weight:700;
+}
+
+/* ==========================================
+   CUSTOMER 360 PLACEHOLDERS
+========================================== */
+
+.tab-placeholder{
+  display:flex;
+  align-items:center;
+  gap:10px;
+
+  padding:18px;
+
+  border:1px dashed #cbd5e1;
+
+  border-radius:14px;
+
+  color:#64748b;
+
+  background:#f8fafc;
+
+  font-size:13px;
+  font-weight:600;
+}
+
+/* ==========================================
+   OVERVIEW V2
+========================================== */
+
+.overview-metric.outstanding{
+  background:#fef2f2;
+}
+
+.overview-metric.credit{
+  background:#eff6ff;
+}
+
+.overview-metric.available{
+  background:#ecfdf5;
+}
+
+.overview-metric.terms{
+  background:#faf5ff;
+}
+
+.credit-utilization-card{
+  margin-bottom:16px;
+
+  padding:14px;
+
+  border:1px solid #e5e7eb;
+
+  border-radius:14px;
+
+  background:white;
+}
+
+.utilization-header{
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+
+  margin-bottom:10px;
+}
+
+.utilization-header span{
+  color:#64748b;
+
+  font-size:12px;
+
+  font-weight:600;
+}
+
+.utilization-header strong{
+  color:#0f172a;
+
+  font-size:13px;
+}
+
+.utilization-track{
+  height:8px;
+
+  border-radius:999px;
+
+  overflow:hidden;
+
+  background:#e2e8f0;
+}
+
+.utilization-fill{
+  height:100%;
+
+  border-radius:999px;
+
+  background:linear-gradient(
+    90deg,
+    #2563eb,
+    #3b82f6
+  );
+}
+
+.business-snapshot{
+  margin-bottom:18px;
+}
+
+.business-snapshot h4{
+  margin-bottom:10px;
+  color:#0f172a;
+}
+
+.snapshot-grid{
+  display:grid;
+
+  grid-template-columns:1fr 1fr;
+
+  gap:10px;
+}
+
+.snapshot-card{
+  padding:12px;
+
+  border-radius:14px;
+
+  border:1px solid #e5e7eb;
+
+  background:white;
+}
+
+.snapshot-card span{
+  display:block;
+
+  font-size:11px;
+
+  color:#64748b;
+
+  margin-bottom:6px;
+}
+
+.snapshot-card strong{
+  color:#0f172a;
+
+  font-size:13px;
+
+  font-weight:700;
+}
+
+/* ==========================================
+   ORDERS TAB
+========================================== */
+
+.tab-section-title{
+  font-size:13px;
+
+  font-weight:700;
+
+  color:#0f172a;
+
+  margin-bottom:12px;
+}
+
+.order-card{
+  background:white;
+  color:#0f172a;
+
+  border:1px solid #e5e7eb;
+
+  border-radius:14px;
+
+  padding:12px;
+
+  margin-bottom:10px;
+
+  transition:.2s;
+}
+
+.order-card:hover{
+  border-color:#bfdbfe;
+
+  transform:translateY(-1px);
+}
+
+.order-card-top{
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+
+  margin-bottom:10px;
+}
+
+.order-card-bottom{
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+}
+
+.order-status{
+  font-size:11px;
+
+  font-weight:700;
+
+  padding:4px 8px;
+
+  border-radius:999px;
+}
+
+.order-status.confirmed{
+  background:#dbeafe;
+  color:#2563eb;
+}
+
+.order-status.delivered{
+  background:#dcfce7;
+  color:#15803d;
+}
+
+.order-status.pending{
+  background:#fef3c7;
+  color:#b45309;
+}
+
+/* ==========================================
+   INVOICES TAB
+========================================== */
+
+.invoice-card{
+  background:white;
+  color:#0f172a;
+
+  border:1px solid #e5e7eb;
+
+  border-radius:14px;
+
+  padding:12px;
+
+  margin-bottom:10px;
+
+  transition:.2s;
+}
+
+.invoice-card:hover{
+  border-color:#bfdbfe;
+
+  transform:translateY(-1px);
+}
+
+.invoice-card-top{
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+
+  margin-bottom:10px;
+}
+
+.invoice-card-bottom{
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+}
+
+.invoice-status{
+  font-size:11px;
+
+  font-weight:700;
+
+  padding:4px 8px;
+
+  border-radius:999px;
+}
+
+.invoice-status.paid{
+  background:#dcfce7;
+  color:#15803d;
+}
+
+.invoice-status.pending{
+  background:#fef3c7;
+  color:#b45309;
+}
+
+.invoice-status.overdue{
+  background:#fee2e2;
+  color:#dc2626;
+}
+
+/* ==========================================
+   PAYMENTS TAB
+========================================== */
+
+.payment-card{
+  background:white;
+  color:#0f172a;
+
+  border:1px solid #e5e7eb;
+
+  border-radius:14px;
+
+  padding:12px;
+
+  margin-bottom:10px;
+
+  transition:.2s;
+}
+
+.payment-card:hover{
+  border-color:#bfdbfe;
+
+  transform:translateY(-1px);
+}
+
+.payment-card-top{
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+
+  margin-bottom:10px;
+}
+
+.payment-card-bottom{
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+}
+
+.payment-mode{
+  font-size:11px;
+
+  font-weight:700;
+
+  padding:4px 8px;
+
+  border-radius:999px;
+}
+
+.payment-mode.upi{
+  background:#dbeafe;
+  color:#2563eb;
+}
+
+.payment-mode.bank{
+  background:#dcfce7;
+  color:#15803d;
+}
+
+.payment-mode.cash{
+  background:#fef3c7;
+  color:#b45309;
+}
+
+/* ==========================================
+   LEDGER TAB
+========================================== */
+
+.ledger-summary{
+  display:grid;
+
+  grid-template-columns:
+  repeat(2,1fr);
+
+  gap:10px;
+
+  margin-bottom:16px;
+}
+
+.ledger-summary-card{
+  background:white;
+
+  border:1px solid #e5e7eb;
+
+  border-radius:14px;
+
+  padding:12px;
+}
+
+.ledger-summary-card span{
+  display:block;
+
+  font-size:11px;
+
+  color:#64748b;
+
+  margin-bottom:6px;
+}
+
+.ledger-summary-card strong{
+  color:#0f172a;
+
+  font-size:16px;
+
+  font-weight:700;
+}
+
+.ledger-table{
+  border:1px solid #e5e7eb;
+
+  border-radius:14px;
+
+  overflow:hidden;
+
+  background:white;
+}
+
+.ledger-header{
+  display:grid;
+
+  grid-template-columns:
+  1fr 1.2fr 1fr 1fr 1fr;
+
+  gap:8px;
+
+  background:#e48314;
+
+  padding:10px;
+
+  font-size:12px;
+
+  font-weight:700;
+
+  color:#fafafa;
+}
+
+.ledger-row{
+  display:grid;
+
+  grid-template-columns:
+  1.5fr 1.2fr 1.2fr 1.2fr 1.2fr;
+
+  gap:8px;
+
+  padding:10px;
+
+  border-top:1px solid #f1f5f9;
+
+  font-size:12px;
+
+  color:#334155;
+}
+
+.ledger-row:hover{
+  background:#f8fafc;
+}
+
+/* ==========================================
+   ACTIVITY TAB
+========================================== */
+
+.activity-timeline-item{
+  display:flex;
+
+  gap:12px;
+
+  margin-bottom:14px;
+
+  position:relative;
+}
+
+.activity-icon{
+  width:34px;
+  height:34px;
+
+  flex-shrink:0;
+
+  border-radius:10px;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  background:#eff6ff;
+
+  color:#2563eb;
+}
+
+.activity-content{
+  flex:1;
+
+  padding-bottom:12px;
+
+  border-bottom:1px solid #f1f5f9;
+}
+
+.activity-content strong{
+  display:block;
+
+  color:#0f172a;
+
+  font-size:13px;
+
+  margin-bottom:4px;
+}
+
+.activity-content p{
+  color:#64748b;
+
+  font-size:12px;
+
+  margin-bottom:4px;
+}
+
+.activity-content span{
+  color:#94a3b8;
+
+  font-size:11px;
 }
