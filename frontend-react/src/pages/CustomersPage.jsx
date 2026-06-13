@@ -4,7 +4,7 @@ import CustomerFilters from "../components/CustomerFilters";
 import CustomerTable from "../components/CustomerTable";
 import CustomerDetailsPanel from "../components/CustomerDetailsPanel";
 import mockParties from "../data/mockParties";
-import { Users, UserCheck, AlertCircle, IndianRupee, ShoppingBag, Truck } from "lucide-react";
+import { Users, UserCheck, AlertCircle, IndianRupee, ShoppingBag, Truck, Box } from "lucide-react";
 
 function CustomersPage() {
   const [selectedParty, setSelectedParty] = useState(null);
@@ -111,9 +111,9 @@ function CustomersPage() {
                 <p>{kpis.total}</p>
               </div>
               <div className="kpi-stats">
-                <span><ShoppingBag size={12} /> {kpis.customers}</span>
-                <span><Truck size={12} /> {kpis.suppliers}</span>
-                <span>📦 {kpis.distributors}</span>
+                <span><ShoppingBag size={20} /> {kpis.customers}</span>
+                <span><Truck size={20} /> {kpis.suppliers}</span>
+                <span><Box size={20} /> {kpis.distributors}</span>
               </div>
             </div>
             <div className="kpi-card">
@@ -140,7 +140,11 @@ function CustomersPage() {
           </div>
 
           {/* Two‑column grid – right panel will align with left column's top */}
-          <div className="customers-grid">
+          <div
+              className={`customers-grid ${
+                selectedParty ? "drawer-open" : ""
+              }`}
+            >
             {/* Left column – now contains filters AND table */}
             <div className="customers-left-col">
               {/* Filters moved inside left column */}
@@ -168,7 +172,7 @@ function CustomersPage() {
             </div>
           </div>
         </div>
-
+        
         {selectedParty && (
           <div className="customers-right-col">
             <CustomerDetailsPanel
