@@ -22,6 +22,7 @@ import WarehousePage from "./pages/WarehousePage";
 import PurchasePage from "./pages/PurchasePage";
 import RolesPage from "./pages/RolesPage";
 import SettingsPage from "./pages/SettingsPage";
+import WorkspacePage from "./pages/WorkspacePage";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -97,6 +98,11 @@ async (e) => {
                     <DashboardPage />
                   </ProtectedRoute>
                 }
+              />
+
+              <Route
+                path="/workspace"
+                element={<WorkspacePage />}
               />
 
               <Route

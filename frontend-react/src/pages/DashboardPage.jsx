@@ -4,22 +4,6 @@ function DashboardPage() {
   return (
     <DashboardLayout>
 
-      <div className="dashboard-header-card">
-
-        <div>
-          <h1>
-            Welcome to MAGNETAR ERP
-          </h1>
-
-          <p>
-            Manage quotations, sales orders,
-            invoices, payments and reports
-            from one platform.
-          </p>
-        </div>
-
-      </div>
-
       <div className="dashboard-grid">
 
         <div className="dashboard-card">

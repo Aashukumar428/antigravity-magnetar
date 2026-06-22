@@ -4,22 +4,25 @@ import CustomerFilters from "../components/CustomerFilters";
 import CustomerTable from "../components/CustomerTable";
 //import CustomerDetailsPanel from "../components/CustomerDetailsPanel";
 import Customer360Panel from "../components/Customer360Panel";
+import CustomerDrawer from "../components/CustomerDrawer";
 import mockParties from "../data/mockParties";
 import { Users, UserCheck, AlertCircle, IndianRupee, ShoppingBag, Truck, Box } from "lucide-react";
 
 function CustomersPage() {
   const [selectedParty, setSelectedParty] = useState(null);
+  const [drawerMode, setDrawerMode] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [partyType, setPartyType] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
   const [flagFilter, setFlagFilter] = useState("All");
   const [sortConfig, setSortConfig] = useState({ key: "party_name", direction: "asc" });
   const [isTableExpanded, setIsTableExpanded] = useState(false);
+  const [parties, setParties] = useState(mockParties);
 
   const searchLower = searchTerm.trim().toLowerCase();
 
   const filteredParties = useMemo(() => {
-    return mockParties
+    return parties
       .filter((party) => {
         const searchableFields = [
           party.party_name,
@@ -56,17 +59,17 @@ function CustomersPage() {
           ? aVal.localeCompare(bVal)
           : bVal.localeCompare(aVal);
       });
-  }, [searchLower, partyType, statusFilter, flagFilter, sortConfig]);
+  }, [parties, searchLower, partyType, statusFilter, flagFilter, sortConfig]);
 
   const kpis = useMemo(() => {
-    const active = mockParties.filter((p) => p.party_status === "ACTIVE").length;
-    const overdue = mockParties.filter((p) => p.outstanding > 0 && p.payment_terms_days >= 60).length;
-    const outstanding = mockParties.reduce((sum, p) => sum + p.outstanding, 0);
-    const customers = mockParties.filter((p) => p.party_type === "Customer").length;
-    const suppliers = mockParties.filter((p) => p.party_type === "Supplier").length;
-    const distributors = mockParties.filter((p) => p.party_type === "Distributor").length;
-    return { total: mockParties.length, active, overdue, outstanding, customers, suppliers, distributors };
-  }, []);
+    const active = parties.filter((p) => p.party_status === "ACTIVE").length;
+    const overdue = parties.filter((p) => p.outstanding > 0 && p.payment_terms_days >= 60).length;
+    const outstanding = parties.reduce((sum, p) => sum + p.outstanding, 0);
+    const customers = parties.filter((p) => p.party_type === "Customer").length;
+    const suppliers = parties.filter((p) => p.party_type === "Supplier").length;
+    const distributors = parties.filter((p) => p.party_type === "Distributor").length;
+    return { total: parties.length, active, overdue, outstanding, customers, suppliers, distributors };
+  }, [parties]);
 
   const handleSort = (key) => {
     setSortConfig((prev) => ({
@@ -78,8 +81,10 @@ function CustomersPage() {
   const handleSelectParty = (party) => {
     if (selectedParty?.party_id === party.party_id) {
       setSelectedParty(null);
+      setDrawerMode(null);
     } else {
       setSelectedParty(party);
+      setDrawerMode("view");
     }
   };
 
@@ -92,16 +97,8 @@ function CustomersPage() {
         <div
             className={`customers-page ${
               isTableExpanded ? "table-expanded" : ""
-            } ${selectedParty ? "party-selected" : ""}`}
+            } ${drawerMode ? "party-selected" : ""}`}
           >
-          {/* Header – collapses in expand mode */}
-          <div className={`customers-page-header ${isTableExpanded ? "collapsed" : ""}`}>
-            <div className="header-title">
-              <h1>Parties</h1>
-              <p>Manage customers, suppliers and business entities</p>
-            </div>
-            <button className="new-party-btn">+ New Party</button>
-          </div>
 
           {/* KPI Cards – collapses in expand mode */}
           <div className={`customer-kpis ${isTableExpanded ? "collapsed" : ""}`}>
@@ -143,22 +140,31 @@ function CustomersPage() {
           {/* Two‑column grid – right panel will align with left column's top */}
           <div
               className={`customers-grid ${
-                selectedParty ? "drawer-open" : ""
+                drawerMode ? "drawer-open" : ""
               }`}
             >
             {/* Left column – now contains filters AND table */}
             <div className="customers-left-col">
               {/* Filters moved inside left column */}
               <CustomerFilters
-                searchTerm={searchTerm}
-                onSearchChange={setSearchTerm}
-                partyType={partyType}
-                onPartyTypeChange={setPartyType}
-                statusFilter={statusFilter}
-                onStatusFilterChange={setStatusFilter}
-                flagFilter={flagFilter}
-                onFlagFilterChange={setFlagFilter}
-              />
+              searchTerm={searchTerm}
+              onSearchChange={setSearchTerm}
+              partyType={partyType}
+              onPartyTypeChange={setPartyType}
+              statusFilter={statusFilter}
+              onStatusFilterChange={setStatusFilter}
+              flagFilter={flagFilter}
+              onFlagFilterChange={setFlagFilter}
+
+              onCreateParty={() => {
+                setSelectedParty(null);
+                setDrawerMode("create");
+              }}
+
+              disableCreate={
+                drawerMode === "create"
+              }
+            />
               <div className="table-container">
                 <CustomerTable
                   parties={filteredParties}
@@ -174,11 +180,35 @@ function CustomersPage() {
           </div>
         </div>
         
-        {selectedParty && (
+        {drawerMode && (
           <div className="customers-right-col">
-            <Customer360Panel
+            <CustomerDrawer
+              mode={drawerMode}
               party={selectedParty}
-              onClose={() => setSelectedParty(null)}
+              onEdit={() => setDrawerMode("edit")}
+              onClose={() => {
+                setSelectedParty(null);
+                setDrawerMode(null);
+              }}
+              onSave={(partyData) => {
+                if (drawerMode === "edit") {
+                  setParties((prev) =>
+                    prev.map((item) =>
+                      item.party_id === partyData.party_id
+                        ? partyData
+                        : item
+                    )
+                  );
+                  setSelectedParty(partyData);
+                } else {
+                  setParties((prev) => [
+                    partyData,
+                    ...prev,
+                  ]);
+                  setSelectedParty(partyData);
+                }
+                setDrawerMode("view");
+              }}
             />
           </div>
         )}

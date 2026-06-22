@@ -9,7 +9,8 @@ import {
   Warehouse,
   ShoppingCart,
   Shield,
-  Settings
+  Settings,
+  MessageSquare
 } from "lucide-react";
 
 import { Link, useLocation } from "react-router-dom";
@@ -24,6 +25,13 @@ const menuGroups = [
         label: "Dashboard",
         icon: LayoutDashboard,
         path: "/",
+        enabled: true
+      },
+
+      {
+        label: "Workspace",
+        icon: MessageSquare,
+        path: "/workspace",
         enabled: true
       }
     ]

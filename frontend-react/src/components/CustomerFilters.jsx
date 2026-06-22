@@ -18,19 +18,38 @@ function CustomerFilters({
   onStatusFilterChange,
   flagFilter,
   onFlagFilterChange,
+  onCreateParty,
+  disableCreate
 }) {
   return (
     <div className="party-controls">
-      <div className="customer-search">
-        <Search size={16} />
-        <input
-          type="text"
-          value={searchTerm}
-          placeholder="Search by name, city, address, mobile, GST, contact…"
-          onChange={(event) => onSearchChange(event.target.value)}
-        />
-      </div>
+      <div className="customer-search-row">
 
+        <div className="customer-search">
+
+          <Search size={16} />
+
+          <input
+            type="text"
+            value={searchTerm}
+            placeholder="Search by name, city, address, mobile, GST, contact..."
+            onChange={(event) =>
+              onSearchChange(event.target.value)
+            }
+          />
+
+        </div>
+
+        <button
+          type="button"
+          className="new-party-btn"
+          disabled={disableCreate}
+          onClick={onCreateParty}
+        >
+          + New Party
+        </button>
+
+      </div>
       <div className="filter-groups">
         <div className="filter-group">
           <span className="filter-label">Party Type</span>

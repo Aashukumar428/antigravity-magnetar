@@ -16,8 +16,12 @@ import PartyInvoices from "./PartyInvoices";
 import PartyPayments from "./PartyPayments";
 import PartyLedger from "./PartyLedger";
 import PartyActivity from "./PartyActivity";
+import PartyContacts from "./PartyContacts";
+import PartyAddresses from "./PartyAddresses";
+import PartyGST from "./PartyGST";
+import PartyNotes from "./PartyNotes";
 
-function Customer360Panel({ party, onClose }) {
+function Customer360Panel({ party, onClose, onEdit }) {
   const [activeTab, setActiveTab] = useState("overview");
 
   if (!party) return null;
@@ -63,7 +67,7 @@ function Customer360Panel({ party, onClose }) {
           Ledger
         </button>
 
-        <button className="mini-action-btn edit">
+        <button className="mini-action-btn edit" onClick={onEdit}>
           <FileText size={14} />
           Edit
         </button>
@@ -73,14 +77,32 @@ function Customer360Panel({ party, onClose }) {
         </button>
       </div>
 
-      <CustomerTabs
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-      />
+      <div className="customer-tabs-wrapper">
+        <CustomerTabs
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+        />
+        </div>
 
       {activeTab === "overview" && (
         <PartyOverview party={party} />
       )}
+
+      {activeTab === "notes" && (
+        <PartyNotes party={party} />
+        )}
+
+      {activeTab === "contacts" && (
+        <PartyContacts party={party} />
+        )}
+
+        {activeTab === "addresses" && (
+        <PartyAddresses party={party} />
+        )}
+
+        {activeTab === "gst" && (
+        <PartyGST party={party} />
+        )}
 
       {activeTab === "ledger" && (
         <PartyLedger party={party} />

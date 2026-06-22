@@ -1,7 +1,6 @@
 import UnderDevelopmentPage from "./UnderDevelopmentPage";
 
 function WarehousePage() {
-
   return (
     <UnderDevelopmentPage
       title="Warehouse Management"

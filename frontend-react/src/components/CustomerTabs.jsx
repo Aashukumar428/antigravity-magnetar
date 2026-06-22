@@ -1,12 +1,16 @@
 function CustomerTabs({ activeTab, onTabChange }) {
   const tabs = [
-    "overview",
-    "ledger",
-    "orders",
-    "invoices",
-    "payments",
-    "activity",
-  ];
+        "overview",
+        "notes",
+        "contacts",
+        "addresses",
+        "gst",
+        "ledger",
+        "orders",
+        "invoices",
+        "payments",
+        "activity",
+        ];
 
   return (
     <div className="customer-tabs">
