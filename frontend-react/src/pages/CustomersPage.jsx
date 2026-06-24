@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import CustomerFilters from "../components/CustomerFilters";
 import CustomerTable from "../components/CustomerTable";
@@ -11,6 +11,8 @@ import { Users, UserCheck, AlertCircle, IndianRupee, ShoppingBag, Truck, Box } f
 function CustomersPage() {
   const [selectedParty, setSelectedParty] = useState(null);
   const [drawerMode, setDrawerMode] = useState(null);
+  const [prevParty, setPrevParty] = useState(null);
+  const [prevMode, setPrevMode] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [partyType, setPartyType] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -18,6 +20,11 @@ function CustomersPage() {
   const [sortConfig, setSortConfig] = useState({ key: "party_name", direction: "asc" });
   const [isTableExpanded, setIsTableExpanded] = useState(false);
   const [parties, setParties] = useState(mockParties);
+
+  useEffect(() => {
+    if (drawerMode) setPrevMode(drawerMode);
+    if (selectedParty) setPrevParty(selectedParty);
+  }, [drawerMode, selectedParty]);
 
   const searchLower = searchTerm.trim().toLowerCase();
 
@@ -180,38 +187,36 @@ function CustomersPage() {
           </div>
         </div>
         
-        {drawerMode && (
-          <div className="customers-right-col">
-            <CustomerDrawer
-              mode={drawerMode}
-              party={selectedParty}
-              onEdit={() => setDrawerMode("edit")}
-              onClose={() => {
-                setSelectedParty(null);
-                setDrawerMode(null);
-              }}
-              onSave={(partyData) => {
-                if (drawerMode === "edit") {
-                  setParties((prev) =>
-                    prev.map((item) =>
-                      item.party_id === partyData.party_id
-                        ? partyData
-                        : item
-                    )
-                  );
-                  setSelectedParty(partyData);
-                } else {
-                  setParties((prev) => [
-                    partyData,
-                    ...prev,
-                  ]);
-                  setSelectedParty(partyData);
-                }
-                setDrawerMode("view");
-              }}
-            />
-          </div>
-        )}
+        <div className={`customers-right-col ${drawerMode ? "open" : ""}`}>
+          <CustomerDrawer
+            mode={drawerMode || prevMode}
+            party={selectedParty || prevParty}
+            onEdit={() => setDrawerMode("edit")}
+            onClose={() => {
+              setSelectedParty(null);
+              setDrawerMode(null);
+            }}
+            onSave={(partyData) => {
+              if (drawerMode === "edit") {
+                setParties((prev) =>
+                  prev.map((item) =>
+                    item.party_id === partyData.party_id
+                      ? partyData
+                      : item
+                  )
+                );
+                setSelectedParty(partyData);
+              } else {
+                setParties((prev) => [
+                  partyData,
+                  ...prev,
+                ]);
+                setSelectedParty(partyData);
+              }
+              setDrawerMode("view");
+            }}
+          />
+        </div>
       </div>
     </DashboardLayout>
   );

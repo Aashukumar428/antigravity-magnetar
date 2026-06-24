@@ -16,7 +16,7 @@ import {
 
 import { getUser, logout } from "../utils/authStorage";
 
-function Topbar() {
+function Topbar({ toggleSidebar }) {
   const user = getUser();
 
   const location = useLocation();
@@ -54,7 +54,7 @@ function Topbar() {
 
       <div className="topbar-left">
 
-        <button className="menu-toggle">
+        <button className="menu-toggle" onClick={toggleSidebar}>
           <Menu size={18} />
         </button>
 

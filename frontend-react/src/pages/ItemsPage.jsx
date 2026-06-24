@@ -1,9 +1,393 @@
+import { useMemo, useState, useEffect } from "react";
 import DashboardLayout from "../layouts/DashboardLayout";
+import { mockItems } from "../data/mockItems";
+import ItemDrawer from "../components/ItemDrawer";
+import { Package, CheckCircle, AlertTriangle, XCircle, DollarSign, TrendingUp, Archive, Plus, Upload, Download, Edit3, Tag, Settings, Filter, MoreHorizontal, ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
 
 function ItemsPage() {
+  const [items, setItems] = useState(mockItems);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [drawerMode, setDrawerMode] = useState(null);
+  const [prevItem, setPrevItem] = useState(null);
+  const [prevMode, setPrevMode] = useState(null);
+  
+  const [itemTypeView, setItemTypeView] = useState("GOODS");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(20);
+  const [sortConfig, setSortConfig] = useState({ key: "item_name", direction: "asc" });
+
+  const handleSort = (key) => {
+    setSortConfig((prev) => ({
+      key,
+      direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
+    }));
+  };
+
+  const renderSortIcon = (field) => {
+    if (sortConfig.key !== field) return <ChevronsUpDown size={12} style={{marginLeft: 4, opacity: 0.3, display: 'inline-block', verticalAlign: 'middle'}}/>;
+    return sortConfig.direction === "asc" ? <ChevronUp size={12} style={{marginLeft: 4, display: 'inline-block', verticalAlign: 'middle'}}/> : <ChevronDown size={12} style={{marginLeft: 4, display: 'inline-block', verticalAlign: 'middle'}}/>;
+  };
+
+  useEffect(() => {
+    if (drawerMode) setPrevMode(drawerMode);
+    if (selectedItem) setPrevItem(selectedItem);
+  }, [drawerMode, selectedItem]);
+
+  // Reset page on toggle
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [itemTypeView]);
+
+  const filteredItems = useMemo(() => {
+    return items
+      .filter(item => item.item_type === itemTypeView)
+      .sort((a, b) => {
+        let aVal = a[sortConfig.key] ?? "";
+        let bVal = b[sortConfig.key] ?? "";
+        if (typeof aVal === "number" && typeof bVal === "number") {
+          return sortConfig.direction === "asc" ? aVal - bVal : bVal - aVal;
+        }
+        aVal = aVal.toString().toLowerCase();
+        bVal = bVal.toString().toLowerCase();
+        return sortConfig.direction === "asc"
+          ? aVal.localeCompare(bVal)
+          : bVal.localeCompare(aVal);
+      });
+  }, [items, itemTypeView, sortConfig]);
+
+  const totalPages = Math.ceil(filteredItems.length / rowsPerPage) || 1;
+  
+  const paginatedItems = useMemo(() => {
+    const start = (currentPage - 1) * rowsPerPage;
+    return filteredItems.slice(start, start + rowsPerPage);
+  }, [filteredItems, currentPage, rowsPerPage]);
+
+  const handleSelectItem = (item) => {
+    if (selectedItem?.item_id === item.item_id) {
+      setSelectedItem(null);
+      setDrawerMode(null);
+    } else {
+      setSelectedItem(item);
+      setDrawerMode("view");
+    }
+  };
+
+  const renderStatus = (status) => {
+    if (status === "ACTIVE") return <span className="badge-active">Active</span>;
+    if (status === "LOW STOCK") return <span className="badge-warning">Low Stock</span>;
+    if (status === "OUT OF STOCK") return <span className="badge-danger">Out of Stock</span>;
+    return <span>{status}</span>;
+  };
+
   return (
     <DashboardLayout>
-      <h1>Items Module</h1>
+      <div className="items-shell">
+        <div className={`items-page-workspace ${drawerMode ? "drawer-open" : ""}`}>
+          
+          {/* KPI SECTION */}
+          <div className="items-kpi-container">
+            {/* TOP ROW */}
+            <div className="kpi-row kpi-row-top">
+              <div className="kpi-card-dream" style={{background: '#f4f8ff', borderColor: '#dbeafe'}}>
+                <div className="kpi-icon-dream" style={{background: '#3b82f6', color: '#fff'}}><Package size={22}/></div>
+                <div className="kpi-content-dream">
+                   <p className="kpi-title-dream" style={{color: '#2563eb'}}>TOTAL ITEMS / SERVICES</p>
+                   <h2 className="kpi-val-dream">1,254</h2>
+                   <p className="kpi-sub-dream">Goods: 890 &nbsp; Services: 364</p>
+                </div>
+              </div>
+              
+              <div className="kpi-card-dream" style={{background: '#f0fdf4', borderColor: '#dcfce7'}}>
+                <div className="kpi-icon-dream" style={{background: '#10b981', color: '#fff'}}><CheckCircle size={22}/></div>
+                <div className="kpi-content-dream">
+                   <p className="kpi-title-dream" style={{color: '#059669'}}>ACTIVE</p>
+                   <h2 className="kpi-val-dream">1,178</h2>
+                   <p className="kpi-sub-dream">93.9% of total</p>
+                </div>
+                <svg className="kpi-bg-chart" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0,30 L20,20 L40,25 L60,10 L80,15 L100,5 L100,30 Z" fill="#d1fae5" opacity="0.6"/><path d="M0,30 L20,20 L40,25 L60,10 L80,15 L100,5" fill="none" stroke="#10b981" strokeWidth="2"/></svg>
+              </div>
+              
+              <div className="kpi-card-dream" style={{background: '#fff7ed', borderColor: '#ffedd5'}}>
+                <div className="kpi-icon-dream" style={{background: '#f59e0b', color: '#fff'}}><AlertTriangle size={22}/></div>
+                <div className="kpi-content-dream">
+                   <p className="kpi-title-dream" style={{color: '#d97706'}}>LOW STOCK</p>
+                   <h2 className="kpi-val-dream">42</h2>
+                   <p className="kpi-sub-dream">Needs attention</p>
+                </div>
+                <svg className="kpi-bg-chart" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0,30 L30,25 L50,15 L70,20 L100,0 L100,30 Z" fill="#fef3c7" opacity="0.6"/><path d="M0,30 L30,25 L50,15 L70,20 L100,0" fill="none" stroke="#f59e0b" strokeWidth="2"/></svg>
+              </div>
+              
+              <div className="kpi-card-dream" style={{background: '#fef2f2', borderColor: '#fee2e2'}}>
+                <div className="kpi-icon-dream" style={{background: '#ef4444', color: '#fff'}}><XCircle size={22}/></div>
+                <div className="kpi-content-dream">
+                   <p className="kpi-title-dream" style={{color: '#dc2626'}}>OUT OF STOCK</p>
+                   <h2 className="kpi-val-dream">15</h2>
+                   <p className="kpi-sub-dream">Stock = 0</p>
+                </div>
+                <svg className="kpi-bg-chart" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0,30 L20,28 L50,15 L80,5 L100,20 L100,30 Z" fill="#fee2e2" opacity="0.6"/><path d="M0,30 L20,28 L50,15 L80,5 L100,20" fill="none" stroke="#ef4444" strokeWidth="2"/></svg>
+              </div>
+            </div>
+
+            {/* BOTTOM ROW */}
+            <div className="kpi-row kpi-row-bottom">
+              <div className="kpi-card-dream" style={{background: '#faf5ff', borderColor: '#f3e8ff'}}>
+                <div className="kpi-icon-dream" style={{background: '#a855f7', color: '#fff'}}><DollarSign size={22}/></div>
+                <div className="kpi-content-dream">
+                   <p className="kpi-title-dream" style={{color: '#9333ea'}}>INVENTORY VALUE</p>
+                   <h2 className="kpi-val-dream">₹2.48 Cr</h2>
+                   <p className="kpi-sub-dream">Across all warehouses</p>
+                </div>
+                <div className="mini-pie-chart-v3"></div>
+              </div>
+              
+              <div className="kpi-card-dream" style={{background: '#fefce8', borderColor: '#fef08a'}}>
+                <div className="kpi-icon-dream" style={{background: '#eab308', color: '#fff'}}><TrendingUp size={22}/></div>
+                <div className="kpi-content-dream">
+                   <p className="kpi-title-dream" style={{color: '#ca8a04'}}>TOP SELLING <span style={{fontWeight:'normal'}}>(30 DAYS)</span></p>
+                   <h2 className="kpi-val-dream">320 PCS</h2>
+                   <p className="kpi-sub-dream">12 Items</p>
+                </div>
+                <div className="mini-chart-v3">
+                   <div className="bar" style={{height:'30%'}}></div>
+                   <div className="bar" style={{height:'60%'}}></div>
+                   <div className="bar" style={{height:'40%'}}></div>
+                   <div className="bar" style={{height:'80%'}}></div>
+                   <div className="bar" style={{height:'50%'}}></div>
+                </div>
+              </div>
+              
+              <div className="kpi-card-dream" style={{background: '#f8fafc', borderColor: '#e2e8f0'}}>
+                <div className="kpi-icon-dream" style={{background: '#3b82f6', color: '#fff'}}><Archive size={22}/></div>
+                <div className="kpi-content-dream">
+                   <p className="kpi-title-dream" style={{color: '#2563eb'}}>DEAD STOCK <span style={{fontWeight:'normal'}}>(90 DAYS)</span></p>
+                   <h2 className="kpi-val-dream">67</h2>
+                   <p className="kpi-sub-dream">No sale in 90 days</p>
+                </div>
+                <div className="mini-chart-v3-blue">
+                   <div className="bar" style={{height:'50%'}}></div>
+                   <div className="bar" style={{height:'20%'}}></div>
+                   <div className="bar" style={{height:'80%'}}></div>
+                   <div className="bar" style={{height:'40%'}}></div>
+                   <div className="bar" style={{height:'60%'}}></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* CONTROLS ROW */}
+          <div className="items-controls-row">
+             <div className="type-toggle-group">
+                <button 
+                  className={itemTypeView === 'GOODS' ? 'active' : ''} 
+                  onClick={() => setItemTypeView('GOODS')}
+                >
+                  <Package size={16}/> Items (Goods) <span className="count">890</span>
+                </button>
+                <button 
+                  className={itemTypeView === 'SERVICE' ? 'active' : ''} 
+                  onClick={() => setItemTypeView('SERVICE')}
+                >
+                  <Settings size={16}/> Services <span className="count">364</span>
+                </button>
+             </div>
+             
+             <div className="actions-group">
+                <button className="btn-primary"><Plus size={16}/> New Item</button>
+                <button className="btn-secondary"><Upload size={16}/> Import</button>
+                <button className="btn-secondary"><Download size={16}/> Export</button>
+                <button className="btn-secondary"><Edit3 size={16}/> Bulk Update</button>
+                <button className="btn-secondary"><Tag size={16}/> Print Labels</button>
+                <button className="btn-secondary columns-btn"><Settings size={16}/> Columns ▼</button>
+             </div>
+          </div>
+
+          {/* FILTERS ROW */}
+          <div className="items-filter-row">
+             <div className="filter-dropdown">
+               <label>Category</label>
+               <select><option>All Categories</option></select>
+             </div>
+             <div className="filter-dropdown">
+               <label>Brand</label>
+               <select><option>All Brands</option></select>
+             </div>
+             <div className="filter-dropdown">
+               <label>Item Type</label>
+               <select><option>All Types</option></select>
+             </div>
+             <div className="filter-dropdown">
+               <label>Stock Status</label>
+               <select><option>All</option></select>
+             </div>
+             <div className="filter-dropdown">
+               <label>GST Rate</label>
+               <select><option>All</option></select>
+             </div>
+             <div className="filter-dropdown">
+               <label>Warehouse</label>
+               <select><option>All Warehouses</option></select>
+             </div>
+             <button className="btn-secondary btn-icon-text" style={{alignSelf: 'flex-end', height: '38px'}}>
+               <Filter size={16}/> More Filters
+             </button>
+          </div>
+
+          {/* TABLE WORKSPACE */}
+          <div className="items-table-container">
+            <table className="items-table">
+              <thead className="dark-table-header">
+                <tr>
+                  <th style={{width: '40px', textAlign: 'center'}}><input type="checkbox"/></th>
+                  <th onClick={() => handleSort('item_name')} style={{cursor: 'pointer'}}>Item {renderSortIcon('item_name')}</th>
+                  <th onClick={() => handleSort('sku')} style={{cursor: 'pointer'}}>SKU / Code {renderSortIcon('sku')}</th>
+                  <th onClick={() => handleSort('category_name')} style={{cursor: 'pointer'}}>Category {renderSortIcon('category_name')}</th>
+                  <th onClick={() => handleSort('brand_name')} style={{cursor: 'pointer'}}>Brand {renderSortIcon('brand_name')}</th>
+                  <th onClick={() => handleSort('unit_short_name')} style={{cursor: 'pointer'}}>UOM {renderSortIcon('unit_short_name')}</th>
+                  <th onClick={() => handleSort('gst_rate_override')} style={{cursor: 'pointer'}}>GST {renderSortIcon('gst_rate_override')}</th>
+                  <th onClick={() => handleSort('current_stock')} style={{cursor: 'pointer'}}>Current Stock<br/><small style={{color:'#94a3b8', fontWeight:'normal'}}>Avail. Stock</small> {renderSortIcon('current_stock')}</th>
+                  <th onClick={() => handleSort('cost_price')} style={{cursor: 'pointer'}}>Cost Price {renderSortIcon('cost_price')}</th>
+                  <th onClick={() => handleSort('selling_price')} style={{cursor: 'pointer'}}>Selling Price<br/><small style={{color:'#94a3b8', fontWeight:'normal'}}>MRP</small> {renderSortIcon('selling_price')}</th>
+                  <th onClick={() => handleSort('inventory_value')} style={{cursor: 'pointer'}}>Value (₹) {renderSortIcon('inventory_value')}</th>
+                  <th onClick={() => handleSort('status')} style={{cursor: 'pointer'}}>Status {renderSortIcon('status')}</th>
+                  <th style={{textAlign: 'center'}}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedItems.map(item => {
+                  
+                  // Simple logic to generate circular image based on item name
+                  let bgColor = '#e2e8f0';
+                  let content = item.item_name.charAt(0);
+                  if (item.item_name.includes("Basketball")) { bgColor = '#ea580c'; content = '🏀'; }
+                  if (item.item_name.includes("Football")) { bgColor = '#eab308'; content = '⚽'; }
+                  if (item.item_name.includes("Racket")) { bgColor = '#94a3b8'; content = '🏸'; }
+                  if (item.item_name.includes("Service")) { bgColor = '#f8fafc'; content = '👨‍🔧'; }
+                  if (item.item_name.includes("Bat")) { bgColor = '#3b82f6'; content = '🏏'; }
+                  if (item.item_name.includes("Tennis")) { bgColor = '#22c55e'; content = '🎾'; }
+
+                  return (
+                  <tr key={item.item_id} onClick={() => handleSelectItem(item)} className={selectedItem?.item_id === item.item_id ? "selected-row" : ""}>
+                    <td onClick={(e) => e.stopPropagation()} style={{textAlign: 'center'}}><input type="checkbox"/></td>
+                    <td>
+                      <div className="item-cell">
+                        <div className="item-thumb-v2" style={{background: bgColor, padding: item.primary_image_url ? 0 : undefined}}>
+                          {item.primary_image_url ? (
+                             <img src={`http://localhost:5000${item.primary_image_url}`} style={{width: '100%', height: '100%', objectFit: 'cover', borderRadius: '10px'}} alt="" />
+                          ) : content}
+                        </div>
+                        <div className="item-name-col">
+                           <strong className="text-13">{item.item_name}</strong>
+                           <small className="text-11">{item.category_name}</small>
+                           <span className="tiny-badge-v2">{item.item_type === 'GOODS' ? 'Goods' : 'Service'}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="sku-cell">
+                        <strong className="text-13">{item.sku}</strong>
+                        <small className="text-11">{item.item_code}</small>
+                      </div>
+                    </td>
+                    <td className="text-13">{item.category_name.split(" > ")[0]}</td>
+                    <td className="text-13">{item.brand_name}</td>
+                    <td className="text-13">{item.unit_short_name}</td>
+                    <td className="text-13">{item.gst_rate_override}%</td>
+                    <td>
+                      {item.item_type === 'GOODS' ? (
+                        <div className="stock-cell">
+                          <strong className="text-13">{item.current_stock} {item.unit_short_name}</strong>
+                          <small className="text-12" style={{color: item.available_stock > 0 ? '#16a34a' : '#ef4444'}}>{item.available_stock} {item.unit_short_name}</small>
+                        </div>
+                      ) : (
+                        <span className="text-13">-</span>
+                      )}
+                    </td>
+                    <td className="text-13">{item.cost_price ? `₹${item.cost_price.toFixed(2)}` : "-"}</td>
+                    <td>
+                      <div className="price-cell">
+                        <strong className="text-13">₹{item.selling_price.toFixed(2)}</strong>
+                        <small className="text-11">₹{item.mrp.toFixed(2)}</small>
+                      </div>
+                    </td>
+                    <td className="text-13">{item.inventory_value !== null ? `₹${item.inventory_value.toLocaleString()}` : "-"}</td>
+                    <td>{renderStatus(item.status)}</td>
+                    <td onClick={(e) => e.stopPropagation()} style={{textAlign: 'center'}}><button className="icon-btn-v2"><MoreHorizontal size={16}/></button></td>
+                  </tr>
+                )})}
+              </tbody>
+            </table>
+          </div>
+          <div className="pagination-bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 24px', borderTop: '1px solid #e2e8f0', background: 'white' }}>
+             <span className="text-12" style={{ color: '#64748b' }}>
+               Showing {filteredItems.length > 0 ? (currentPage - 1) * rowsPerPage + 1 : 0} to {Math.min(currentPage * rowsPerPage, filteredItems.length)} of {filteredItems.length} items
+             </span>
+             <div className="page-controls" style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+                <button 
+                  className="icon-btn-v2" 
+                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                  disabled={currentPage === 1}
+                  style={{ opacity: currentPage === 1 ? 0.5 : 1 }}
+                >&lt;</button>
+                
+                {[...Array(Math.min(5, totalPages))].map((_, i) => {
+                  const pageNum = i + 1;
+                  const isActive = currentPage === pageNum;
+                  return (
+                    <button 
+                      key={pageNum}
+                      className="icon-btn-v2"
+                      style={{ background: isActive ? '#2563eb' : '', color: isActive ? '#fff' : '', fontWeight: isActive ? 'bold' : 'normal' }}
+                      onClick={() => setCurrentPage(pageNum)}
+                    >
+                      {pageNum}
+                    </button>
+                  )
+                })}
+                
+                {totalPages > 5 && <span style={{ color: '#94a3b8', margin: '0 4px' }}>...</span>}
+                {totalPages > 5 && (
+                  <button 
+                    className="icon-btn-v2"
+                    style={{ background: currentPage === totalPages ? '#2563eb' : '', color: currentPage === totalPages ? '#fff' : '' }}
+                    onClick={() => setCurrentPage(totalPages)}
+                  >
+                    {totalPages}
+                  </button>
+                )}
+
+                <button 
+                  className="icon-btn-v2" 
+                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                  disabled={currentPage === totalPages}
+                  style={{ opacity: currentPage === totalPages ? 0.5 : 1 }}
+                >&gt;</button>
+
+                <select 
+                  className="text-12" 
+                  value={rowsPerPage} 
+                  onChange={(e) => { setRowsPerPage(Number(e.target.value)); setCurrentPage(1); }}
+                  style={{ marginLeft: '12px', padding: '4px 8px', borderRadius: '6px', border: '1px solid #e2e8f0', outline: 'none', background: '#f8fafc', color: '#0f172a', fontWeight: '500' }}
+                >
+                  <option value={20}>20 / page</option>
+                  <option value={50}>50 / page</option>
+                  <option value={100}>100 / page</option>
+                </select>
+             </div>
+          </div>
+        </div>
+
+        <div className={`items-right-drawer ${drawerMode ? "open" : ""}`}>
+           <ItemDrawer
+             mode={drawerMode || prevMode}
+             item={selectedItem || prevItem}
+             onClose={() => {
+               setDrawerMode(null);
+               setSelectedItem(null);
+             }}
+             onEdit={() => setDrawerMode("edit")}
+           />
+        </div>
+      </div>
     </DashboardLayout>
   );
 }

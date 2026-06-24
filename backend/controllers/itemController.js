@@ -75,3 +75,60 @@ exports.deleteItem = async (req, res) => {
         });
     }
 };
+
+exports.getItemById = async (req, res) => {
+
+    try {
+
+        const data =
+        await itemService.getItemById(
+            req.params.id
+        );
+
+        res.json(data);
+
+    } catch (error) {
+
+        res.status(500).json({
+            error: error.message
+        });
+    }
+};
+
+exports.getItemFilters = async (req, res) => {
+
+    try {
+
+        const data =
+        await itemService.getItemFilters();
+
+        res.json(data);
+
+    } catch (error) {
+
+        res.status(500).json({
+            error: error.message
+        });
+    }
+};
+
+exports.getItemKpis = async (
+    req,
+    res
+) => {
+
+    try {
+
+        const data =
+        await itemService.getItemKpis();
+
+        res.json(data);
+
+    } catch(error){
+
+        res.status(500).json({
+            error:error.message
+        });
+
+    }
+};

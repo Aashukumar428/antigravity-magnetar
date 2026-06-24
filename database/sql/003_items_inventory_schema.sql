@@ -87,6 +87,17 @@ CREATE TABLE items (
 
     item_code VARCHAR(100),
 
+    sku VARCHAR(100),
+
+    item_type VARCHAR(20)
+    DEFAULT 'GOODS',
+
+    tax_category VARCHAR(30)
+    DEFAULT 'GST',
+
+    lifecycle_status VARCHAR(30)
+    DEFAULT 'ACTIVE',
+
     item_name VARCHAR(255) NOT NULL,
 
     category_id INTEGER
@@ -333,3 +344,15 @@ CREATE TABLE search_index (
 -- Manufacturing
 -- BOM
 -- Expiry Tracking
+
+-- UNIFIED MEDIA ENGINE
+CREATE TABLE item_media (
+    media_id SERIAL PRIMARY KEY,
+    company_id INTEGER REFERENCES companies(company_id),
+    item_id INTEGER REFERENCES items(item_id),
+    media_type VARCHAR(50) DEFAULT 'IMAGE', -- 'IMAGE', 'PDF', 'VIDEO', 'DOCUMENT'
+    url TEXT NOT NULL,
+    is_primary BOOLEAN DEFAULT FALSE,
+    display_order INTEGER DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

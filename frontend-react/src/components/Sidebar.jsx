@@ -128,7 +128,7 @@ const menuGroups = [
   }
 ];
 
-function Sidebar() {
+function Sidebar({ isOpen = true }) {
   const location = useLocation();
 const [modalOpen, setModalOpen] =
 useState(false);
@@ -151,7 +151,7 @@ activeComingSoonItem
 
   return (
     <>
-  <aside className="sidebar">
+  <aside className={`sidebar ${isOpen ? "" : "collapsed"}`}>
 
     <div className="sidebar-logo">
 
