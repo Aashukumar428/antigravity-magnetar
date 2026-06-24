@@ -2,7 +2,17 @@ import { useMemo, useState, useEffect } from "react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import { mockItems } from "../data/mockItems";
 import ItemDrawer from "../components/ItemDrawer";
-import { Package, CheckCircle, AlertTriangle, XCircle, DollarSign, TrendingUp, Archive, Plus, Upload, Download, Edit3, Tag, Settings, Filter, MoreHorizontal, ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
+import SmartFilterPopover from "../components/SmartFilterPopover";
+import { Package, CheckCircle, AlertTriangle, XCircle, DollarSign, TrendingUp, Archive, Plus, Upload, Download, Edit3, Tag, Settings, Filter, MoreHorizontal, ChevronUp, ChevronDown, ChevronsUpDown, Search, Grid, Activity, Percent } from "lucide-react";
+import EditFiltersPopover from "../components/EditFiltersPopover";
+
+const AVAILABLE_FILTERS = [
+  { id: "category_name", label: "Category", icon: <Grid size={14} />, theme: "blue" },
+  { id: "brand_name", label: "Brand", icon: <Tag size={14} />, theme: "purple" },
+  { id: "status", label: "Status", icon: <Activity size={14} />, theme: "emerald" },
+  { id: "gst_rate_override", label: "GST Rate", icon: <Percent size={14} />, theme: "orange" },
+  { id: "uom", label: "UOM", icon: <Package size={14} />, theme: "blue" },
+];
 
 function ItemsPage() {
   const [items, setItems] = useState(mockItems);
@@ -13,6 +23,18 @@ function ItemsPage() {
   
   const [itemTypeView, setItemTypeView] = useState("GOODS");
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  
+  const [filters, setFilters] = useState({
+    category_name: [],
+    brand_name: [],
+    status: [],
+    gst_rate_override: [],
+    uom: []
+  });
+
+  const [visibleFilters, setVisibleFilters] = useState(["category_name", "brand_name", "status", "gst_rate_override"]);
+
   const [rowsPerPage, setRowsPerPage] = useState(20);
   const [sortConfig, setSortConfig] = useState({ key: "item_name", direction: "asc" });
 
@@ -33,14 +55,87 @@ function ItemsPage() {
     if (selectedItem) setPrevItem(selectedItem);
   }, [drawerMode, selectedItem]);
 
-  // Reset page on toggle
+  // Reset page and filters on toggle
   useEffect(() => {
     setCurrentPage(1);
+    setFilters({
+      category_name: [],
+      brand_name: [],
+      status: [],
+      gst_rate_override: [],
+      uom: []
+    });
   }, [itemTypeView]);
+
+  // Dynamic Options Generator for Smart Filters
+  const getFilterOptions = (field) => {
+    const baseItems = items.filter(item => item.item_type === itemTypeView && 
+      (!searchQuery || (
+          item.item_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          item.sku?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          item.item_code?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          item.category_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          item.brand_name?.toLowerCase().includes(searchQuery.toLowerCase())
+      ))
+    );
+    
+    // Apply cross-filters (all filters except the current field)
+    const applicableItems = baseItems.filter(item => {
+       for (const [k, v] of Object.entries(filters)) {
+          if (k === field) continue;
+          if (v.length > 0 && !v.includes(item[k])) return false;
+       }
+       return true;
+    });
+
+    const counts = {};
+    applicableItems.forEach(item => {
+      // Cast to string to handle numeric values like gst_rate_override
+      const val = item[field] === null || item[field] === undefined ? "" : item[field].toString();
+      counts[val] = (counts[val] || 0) + 1;
+    });
+    
+    return Object.keys(counts)
+      .map(k => ({ value: k, count: counts[k] }))
+      .sort((a, b) => b.count - a.count);
+  };
+
+  const categoryOptions = useMemo(() => getFilterOptions('category_name'), [items, itemTypeView, searchQuery, filters]);
+  const brandOptions = useMemo(() => getFilterOptions('brand_name'), [items, itemTypeView, searchQuery, filters]);
+  const statusOptions = useMemo(() => getFilterOptions('status'), [items, itemTypeView, searchQuery, filters]);
+  const gstOptions = useMemo(() => getFilterOptions('gst_rate_override'), [items, itemTypeView, searchQuery, filters]);
+  const uomOptions = useMemo(() => getFilterOptions('uom'), [items, itemTypeView, searchQuery, filters]);
+
+  const OPTIONS_MAP = {
+    category_name: categoryOptions,
+    brand_name: brandOptions,
+    status: statusOptions,
+    gst_rate_override: gstOptions,
+    uom: uomOptions
+  };
 
   const filteredItems = useMemo(() => {
     return items
       .filter(item => item.item_type === itemTypeView)
+      .filter(item => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (
+          item.item_name?.toLowerCase().includes(q) ||
+          item.sku?.toLowerCase().includes(q) ||
+          item.item_code?.toLowerCase().includes(q) ||
+          item.category?.toLowerCase().includes(q) ||
+          item.brand?.toLowerCase().includes(q)
+        );
+      })
+      .filter(item => {
+         // Apply Smart Filters
+         for (const [k, v] of Object.entries(filters)) {
+            const itemVal = item[k] === null || item[k] === undefined ? "" : item[k].toString();
+            if (v.length > 0 && !v.includes(itemVal)) return false;
+         }
+         return true;
+      })
       .sort((a, b) => {
         let aVal = a[sortConfig.key] ?? "";
         let bVal = b[sortConfig.key] ?? "";
@@ -53,7 +148,7 @@ function ItemsPage() {
           ? aVal.localeCompare(bVal)
           : bVal.localeCompare(aVal);
       });
-  }, [items, itemTypeView, sortConfig]);
+  }, [items, itemTypeView, sortConfig, searchQuery, filters]);
 
   const totalPages = Math.ceil(filteredItems.length / rowsPerPage) || 1;
   
@@ -175,64 +270,76 @@ function ItemsPage() {
           </div>
 
           {/* CONTROLS ROW */}
-          <div className="items-controls-row">
+          <div className={`items-controls-row ${drawerMode ? 'compact-mode' : ''}`}>
              <div className="type-toggle-group">
                 <button 
                   className={itemTypeView === 'GOODS' ? 'active' : ''} 
                   onClick={() => setItemTypeView('GOODS')}
                 >
-                  <Package size={16}/> Items (Goods) <span className="count">890</span>
+                  <div className="icon-wrapper"><Package size={16}/></div>
+                  <div className="toggle-text">
+                    <div className="toggle-text-inner">
+                      <span className="title">Items</span>
+                      <span className="subtitle">890 items</span>
+                    </div>
+                  </div>
                 </button>
                 <button 
                   className={itemTypeView === 'SERVICE' ? 'active' : ''} 
                   onClick={() => setItemTypeView('SERVICE')}
                 >
-                  <Settings size={16}/> Services <span className="count">364</span>
+                  <div className="icon-wrapper"><Settings size={16}/></div>
+                  <div className="toggle-text">
+                    <div className="toggle-text-inner">
+                      <span className="title">Services</span>
+                      <span className="subtitle">364 services</span>
+                    </div>
+                  </div>
                 </button>
              </div>
              
+             <div className="controls-search-bar">
+               <Search size={16} className="search-icon" />
+               <input 
+                 type="text" 
+                 placeholder={itemTypeView === 'GOODS' ? "Search items by name, SKU, brand..." : "Search services by name, code, category..."}
+                 value={searchQuery}
+                 onChange={(e) => setSearchQuery(e.target.value)}
+               />
+             </div>
+             
              <div className="actions-group">
-                <button className="btn-primary"><Plus size={16}/> New Item</button>
-                <button className="btn-secondary"><Upload size={16}/> Import</button>
-                <button className="btn-secondary"><Download size={16}/> Export</button>
-                <button className="btn-secondary"><Edit3 size={16}/> Bulk Update</button>
-                <button className="btn-secondary"><Tag size={16}/> Print Labels</button>
-                <button className="btn-secondary columns-btn"><Settings size={16}/> Columns ▼</button>
+                <button className="btn-primary"><Plus size={16}/> <div className="btn-text"><span className="btn-text-inner">New Item</span></div></button>
+                <button className="btn-action btn-import"><Upload size={16}/> <div className="btn-text"><span className="btn-text-inner">Import</span></div></button>
+                <button className="btn-action btn-export"><Download size={16}/> <div className="btn-text"><span className="btn-text-inner">Export</span></div></button>
+                <button className="btn-action btn-bulk"><Edit3 size={16}/> <div className="btn-text"><span className="btn-text-inner">Bulk Update</span></div></button>
+                <button className="btn-action btn-print"><Tag size={16}/> <div className="btn-text"><span className="btn-text-inner">Print Labels</span></div></button>
+                <button className="btn-action btn-columns"><Settings size={16}/> <div className="btn-text"><span className="btn-text-inner">Columns ▼</span></div></button>
              </div>
           </div>
 
-          {/* FILTERS ROW */}
           <div className="items-filter-row">
-             <div className="filter-dropdown">
-               <label>Category</label>
-               <select><option>All Categories</option></select>
-             </div>
-             <div className="filter-dropdown">
-               <label>Brand</label>
-               <select><option>All Brands</option></select>
-             </div>
-             <div className="filter-dropdown">
-               <label>Item Type</label>
-               <select><option>All Types</option></select>
-             </div>
-             <div className="filter-dropdown">
-               <label>Stock Status</label>
-               <select><option>All</option></select>
-             </div>
-             <div className="filter-dropdown">
-               <label>GST Rate</label>
-               <select><option>All</option></select>
-             </div>
-             <div className="filter-dropdown">
-               <label>Warehouse</label>
-               <select><option>All Warehouses</option></select>
-             </div>
-             <button className="btn-secondary btn-icon-text" style={{alignSelf: 'flex-end', height: '38px'}}>
-               <Filter size={16}/> More Filters
-             </button>
+            {AVAILABLE_FILTERS.filter(f => visibleFilters.includes(f.id)).map(filterConfig => (
+              <SmartFilterPopover 
+                 key={filterConfig.id}
+                 label={filterConfig.label} 
+                 icon={filterConfig.icon}
+                 colorTheme={filterConfig.theme}
+                 options={OPTIONS_MAP[filterConfig.id]} 
+                 selectedValues={filters[filterConfig.id]}
+                 onChange={(val) => setFilters(p => ({...p, [filterConfig.id]: val}))}
+                 onClear={() => setFilters(p => ({...p, [filterConfig.id]: []}))}
+              />
+            ))}
+            <div style={{ marginLeft: "auto" }}>
+              <EditFiltersPopover 
+                availableFilters={AVAILABLE_FILTERS}
+                visibleFilters={visibleFilters}
+                onChange={setVisibleFilters}
+              />
+            </div>
           </div>
 
-          {/* TABLE WORKSPACE */}
           <div className="items-table-container">
             <table className="items-table">
               <thead className="dark-table-header">
