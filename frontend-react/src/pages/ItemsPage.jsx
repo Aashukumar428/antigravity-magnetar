@@ -469,32 +469,31 @@ function ItemsPage() {
                   disabled={currentPage === 1}
                   style={{ opacity: currentPage === 1 ? 0.5 : 1 }}
                 >&lt;</button>
-                
-                {[...Array(Math.min(5, totalPages))].map((_, i) => {
-                  const pageNum = i + 1;
-                  const isActive = currentPage === pageNum;
-                  return (
-                    <button 
-                      key={pageNum}
-                      className="icon-btn-v2"
-                      style={{ background: isActive ? '#2563eb' : '', color: isActive ? '#fff' : '', fontWeight: isActive ? 'bold' : 'normal' }}
-                      onClick={() => setCurrentPage(pageNum)}
-                    >
-                      {pageNum}
-                    </button>
-                  )
-                })}
-                
-                {totalPages > 5 && <span style={{ color: '#94a3b8', margin: '0 4px' }}>...</span>}
-                {totalPages > 5 && (
-                  <button 
-                    className="icon-btn-v2"
-                    style={{ background: currentPage === totalPages ? '#2563eb' : '', color: currentPage === totalPages ? '#fff' : '' }}
-                    onClick={() => setCurrentPage(totalPages)}
-                  >
-                    {totalPages}
-                  </button>
-                )}
+                {(() => {
+                  const getVisiblePages = (current, total) => {
+                    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+                    if (current <= 4) return [1, 2, 3, 4, 5, '...', total];
+                    if (current >= total - 3) return [1, '...', total - 4, total - 3, total - 2, total - 1, total];
+                    return [1, '...', current - 1, current, current + 1, '...', total];
+                  };
+                  
+                  return getVisiblePages(currentPage, totalPages).map((pageNum, index) => {
+                    if (pageNum === '...') {
+                      return <span key={`ellipsis-${index}`} style={{ color: '#94a3b8', margin: '0 4px', fontSize: '14px', alignSelf: 'flex-end', paddingBottom: '4px' }}>...</span>;
+                    }
+                    const isActive = currentPage === pageNum;
+                    return (
+                      <button 
+                        key={pageNum}
+                        className="icon-btn-v2"
+                        style={{ background: isActive ? '#2563eb' : '', color: isActive ? '#fff' : '', fontWeight: isActive ? '600' : '500', transition: 'all 0.2s' }}
+                        onClick={() => setCurrentPage(pageNum)}
+                      >
+                        {pageNum}
+                      </button>
+                    )
+                  });
+                })()}
 
                 <button 
                   className="icon-btn-v2" 

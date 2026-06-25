@@ -1,10 +1,32 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Edit2, Copy, X, CheckCircle, AlertTriangle, XCircle, Plus, FileText, BarChart2, Package, Tag, Layers, Camera, ChevronLeft, LayoutGrid, ChevronRight } from "lucide-react";
 
 function Item360Panel({ item, onClose, onEdit }) {
   const [activeTab, setActiveTab] = useState("overview");
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
+  
+  const tabsRef = useRef(null);
+  const [leftFade, setLeftFade] = useState(0);
+  const [rightFade, setRightFade] = useState(1);
+
+  const handleTabsScroll = () => {
+    if (tabsRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = tabsRef.current;
+      const newLeftFade = Math.min(scrollLeft / 40, 1);
+      const distanceToEnd = scrollWidth - clientWidth - scrollLeft;
+      const newRightFade = Math.min(Math.max(distanceToEnd / 40, 0), 1);
+      
+      setLeftFade(newLeftFade);
+      setRightFade(newRightFade);
+    }
+  };
+
+  useEffect(() => {
+    handleTabsScroll();
+    window.addEventListener('resize', handleTabsScroll);
+    return () => window.removeEventListener('resize', handleTabsScroll);
+  }, [item]);
 
   if (!item) return null;
 
@@ -52,17 +74,19 @@ function Item360Panel({ item, onClose, onEdit }) {
 
       {/* DRAWER HEADER */}
       <div className="item-drawer-header">
-        <div className="item-drawer-title-row">
-          <div className="title-left">
-            <button className="back-btn" onClick={onClose}><ChevronLeft size={16} /></button>
-            <h2>{item.item_name}</h2>
+        <div className="item-drawer-title-row" style={{ display: 'block', margin: 0, overflow: 'hidden', maxHeight: '56px', lineHeight: '28px' }}>
+          <div className="title-right" style={{ float: 'right', display: 'flex', alignItems: 'center', gap: '12px', marginLeft: '12px', height: '28px' }}>
             {renderStatusBadge()}
+            <div className="header-actions" style={{ display: 'flex', gap: '4px' }}>
+              <button type="button" onClick={onEdit} aria-label="Edit item" style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}><Edit2 size={14} /></button>
+              <button type="button" aria-label="Duplicate item" style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}><Copy size={14} /></button>
+              <button type="button" onClick={onClose} aria-label="Close panel" style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}><X size={16} /></button>
+            </div>
           </div>
-          <div className="header-actions">
-            <button type="button" onClick={onEdit} aria-label="Edit item"><Edit2 size={14} /></button>
-            <button type="button" aria-label="Duplicate item"><Copy size={14} /></button>
-            <button type="button" onClick={onClose} aria-label="Close panel"><X size={16} /></button>
-          </div>
+          
+          <h2 style={{ display: 'inline', margin: 0, fontSize: '20px', fontWeight: 600, color: 'white', wordBreak: 'break-word' }}>
+            {item.item_name}
+          </h2>
         </div>
 
         <div className="item-drawer-meta">
@@ -71,8 +95,8 @@ function Item360Panel({ item, onClose, onEdit }) {
           <span className="type-badge-blue">{item.item_type === 'GOODS' ? 'Goods' : 'Service'}</span>
         </div>
 
-        <div className="item-drawer-tabs-wrapper">
-          <div className="item-drawer-tabs">
+        <div className="item-drawer-tabs-wrapper" style={{ '--left-fade': leftFade, '--right-fade': rightFade }}>
+          <div className="item-drawer-tabs" ref={tabsRef} onScroll={handleTabsScroll}>
             <button className={activeTab === "overview" ? "active" : ""} onClick={() => setActiveTab("overview")}>Overview</button>
             <button className={activeTab === "pricing" ? "active" : ""} onClick={() => setActiveTab("pricing")}>Pricing</button>
             <button className={activeTab === "inventory" ? "active" : ""} onClick={() => setActiveTab("inventory")}>Inventory</button>
