@@ -3,7 +3,7 @@ import DashboardLayout from "../layouts/DashboardLayout";
 import { mockItems } from "../data/mockItems";
 import ItemDrawer from "../components/ItemDrawer";
 import SmartFilterPopover from "../components/SmartFilterPopover";
-import { Package, CheckCircle, AlertTriangle, XCircle, DollarSign, TrendingUp, Archive, Plus, Upload, Download, Edit3, Tag, Settings, Filter, MoreHorizontal, ChevronUp, ChevronDown, ChevronsUpDown, Search, Grid, Activity, Percent } from "lucide-react";
+import { Package, CheckCircle, AlertTriangle, XCircle, DollarSign, TrendingUp, Archive, Plus, Upload, Download, Edit2, Edit3, Tag, Settings, Filter, MoreVertical, ChevronUp, ChevronDown, ChevronsUpDown, Search, Grid, Activity, Percent, Maximize2, Minimize2, Eye, Copy, Trash2 } from "lucide-react";
 import EditFiltersPopover from "../components/EditFiltersPopover";
 
 const AVAILABLE_FILTERS = [
@@ -20,6 +20,8 @@ function ItemsPage() {
   const [drawerMode, setDrawerMode] = useState(null);
   const [prevItem, setPrevItem] = useState(null);
   const [prevMode, setPrevMode] = useState(null);
+  const [isTableExpanded, setIsTableExpanded] = useState(false);
+  const [openActionMenu, setOpenActionMenu] = useState(null);
   
   const [itemTypeView, setItemTypeView] = useState("GOODS");
   const [currentPage, setCurrentPage] = useState(1);
@@ -75,7 +77,8 @@ function ItemsPage() {
           item.sku?.toLowerCase().includes(searchQuery.toLowerCase()) ||
           item.item_code?.toLowerCase().includes(searchQuery.toLowerCase()) ||
           item.category_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.brand_name?.toLowerCase().includes(searchQuery.toLowerCase())
+          item.brand_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          item.hsn_sac_code?.toLowerCase().includes(searchQuery.toLowerCase())
       ))
     );
     
@@ -124,8 +127,9 @@ function ItemsPage() {
           item.item_name?.toLowerCase().includes(q) ||
           item.sku?.toLowerCase().includes(q) ||
           item.item_code?.toLowerCase().includes(q) ||
-          item.category?.toLowerCase().includes(q) ||
-          item.brand?.toLowerCase().includes(q)
+          item.category_name?.toLowerCase().includes(q) ||
+          item.brand_name?.toLowerCase().includes(q) ||
+          item.hsn_sac_code?.toLowerCase().includes(q)
         );
       })
       .filter(item => {
@@ -168,10 +172,18 @@ function ItemsPage() {
   };
 
   const renderStatus = (status) => {
-    if (status === "ACTIVE") return <span className="badge-active">Active</span>;
-    if (status === "LOW STOCK") return <span className="badge-warning">Low Stock</span>;
-    if (status === "OUT OF STOCK") return <span className="badge-danger">Out of Stock</span>;
-    return <span>{status}</span>;
+    switch (status) {
+      case "ACTIVE":
+        return <span className="badge-active">Active</span>;
+      case "INACTIVE":
+        return <span className="badge-inactive">Inactive</span>;
+      case "DRAFT":
+        return <span className="badge-warning">Draft</span>;
+      case "DISCONTINUED":
+        return <span className="badge-danger">Discontinued</span>;
+      default:
+        return <span className="badge-inactive">{status}</span>;
+    }
   };
 
   return (
@@ -180,7 +192,7 @@ function ItemsPage() {
         <div className={`items-page-workspace ${drawerMode ? "drawer-open" : ""}`}>
           
           {/* KPI SECTION */}
-          <div className="items-kpi-container">
+          <div className={`items-kpi-container ${isTableExpanded ? "collapsed" : ""}`}>
             {/* TOP ROW */}
             <div className="kpi-row kpi-row-top">
               <div className="kpi-card-dream" style={{background: '#f4f8ff', borderColor: '#dbeafe'}}>
@@ -309,7 +321,7 @@ function ItemsPage() {
              </div>
              
              <div className="actions-group">
-                <button className="btn-primary"><Plus size={16}/> <div className="btn-text"><span className="btn-text-inner">New Item</span></div></button>
+                <button className="btn-primary" onClick={() => { setDrawerMode('create'); setSelectedItem(null); }} disabled={drawerMode === 'create'} style={drawerMode === 'create' ? {opacity: 0.5, cursor: 'not-allowed'} : {}}><Plus size={16}/> <div className="btn-text"><span className="btn-text-inner">New Item</span></div></button>
                 <button className="btn-action btn-import"><Upload size={16}/> <div className="btn-text"><span className="btn-text-inner">Import</span></div></button>
                 <button className="btn-action btn-export"><Download size={16}/> <div className="btn-text"><span className="btn-text-inner">Export</span></div></button>
                 <button className="btn-action btn-bulk"><Edit3 size={16}/> <div className="btn-text"><span className="btn-text-inner">Bulk Update</span></div></button>
@@ -345,22 +357,26 @@ function ItemsPage() {
               <thead className="dark-table-header">
                 <tr>
                   <th style={{width: '40px', textAlign: 'center'}}><input type="checkbox"/></th>
-                  <th onClick={() => handleSort('item_name')} style={{cursor: 'pointer'}}>Item {renderSortIcon('item_name')}</th>
+                  <th style={{width: '40px', textAlign: 'center', color: '#94a3b8'}}>#</th>
+                  <th onClick={() => handleSort('item_name')} style={{cursor: 'pointer', minWidth: '280px'}}>Item {renderSortIcon('item_name')}</th>
                   <th onClick={() => handleSort('sku')} style={{cursor: 'pointer'}}>SKU / Code {renderSortIcon('sku')}</th>
-                  <th onClick={() => handleSort('category_name')} style={{cursor: 'pointer'}}>Category {renderSortIcon('category_name')}</th>
-                  <th onClick={() => handleSort('brand_name')} style={{cursor: 'pointer'}}>Brand {renderSortIcon('brand_name')}</th>
-                  <th onClick={() => handleSort('unit_short_name')} style={{cursor: 'pointer'}}>UOM {renderSortIcon('unit_short_name')}</th>
                   <th onClick={() => handleSort('gst_rate_override')} style={{cursor: 'pointer'}}>GST {renderSortIcon('gst_rate_override')}</th>
                   <th onClick={() => handleSort('current_stock')} style={{cursor: 'pointer'}}>Current Stock<br/><small style={{color:'#94a3b8', fontWeight:'normal'}}>Avail. Stock</small> {renderSortIcon('current_stock')}</th>
                   <th onClick={() => handleSort('cost_price')} style={{cursor: 'pointer'}}>Cost Price {renderSortIcon('cost_price')}</th>
                   <th onClick={() => handleSort('selling_price')} style={{cursor: 'pointer'}}>Selling Price<br/><small style={{color:'#94a3b8', fontWeight:'normal'}}>MRP</small> {renderSortIcon('selling_price')}</th>
                   <th onClick={() => handleSort('inventory_value')} style={{cursor: 'pointer'}}>Value (₹) {renderSortIcon('inventory_value')}</th>
                   <th onClick={() => handleSort('status')} style={{cursor: 'pointer'}}>Status {renderSortIcon('status')}</th>
-                  <th style={{textAlign: 'center'}}>Actions</th>
+                  <th style={{textAlign: 'right', width: '32px', padding: '8px 4px'}}>Actions</th>
+                  <th className="expand-cell" style={{width: '24px', textAlign: 'center', padding: '8px 4px'}}>
+                    <button className="expand-table-btn" onClick={() => setIsTableExpanded(!isTableExpanded)} title={isTableExpanded ? "Collapse" : "Expand"} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}>
+                      {isTableExpanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                    </button>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {paginatedItems.map(item => {
+                {paginatedItems.map((item, index) => {
+                  const serialNo = (currentPage - 1) * rowsPerPage + index + 1;
                   
                   // Simple logic to generate circular image based on item name
                   let bgColor = '#e2e8f0';
@@ -375,6 +391,7 @@ function ItemsPage() {
                   return (
                   <tr key={item.item_id} onClick={() => handleSelectItem(item)} className={selectedItem?.item_id === item.item_id ? "selected-row" : ""}>
                     <td onClick={(e) => e.stopPropagation()} style={{textAlign: 'center'}}><input type="checkbox"/></td>
+                    <td style={{textAlign: 'center', color: '#64748b', fontSize: '12px', fontWeight: 500}}>{serialNo}</td>
                     <td>
                       <div className="item-cell">
                         <div className="item-thumb-v2" style={{background: bgColor, padding: item.primary_image_url ? 0 : undefined}}>
@@ -384,8 +401,11 @@ function ItemsPage() {
                         </div>
                         <div className="item-name-col">
                            <strong className="text-13">{item.item_name}</strong>
-                           <small className="text-11">{item.category_name}</small>
-                           <span className="tiny-badge-v2">{item.item_type === 'GOODS' ? 'Goods' : 'Service'}</span>
+                           <small className="text-11">
+                             {item.category_name}{item.brand_name && item.brand_name !== "-" ? `, ${item.brand_name}` : ""}
+                             <span style={{color: '#cbd5e1', margin: '0 6px'}}>|</span>
+                             {item.item_type === 'GOODS' ? 'HSN' : 'SAC'}: {item.hsn_sac_code || '-'}
+                           </small>
                         </div>
                       </div>
                     </td>
@@ -395,9 +415,6 @@ function ItemsPage() {
                         <small className="text-11">{item.item_code}</small>
                       </div>
                     </td>
-                    <td className="text-13">{item.category_name.split(" > ")[0]}</td>
-                    <td className="text-13">{item.brand_name}</td>
-                    <td className="text-13">{item.unit_short_name}</td>
                     <td className="text-13">{item.gst_rate_override}%</td>
                     <td>
                       {item.item_type === 'GOODS' ? (
@@ -418,7 +435,24 @@ function ItemsPage() {
                     </td>
                     <td className="text-13">{item.inventory_value !== null ? `₹${item.inventory_value.toLocaleString()}` : "-"}</td>
                     <td>{renderStatus(item.status)}</td>
-                    <td onClick={(e) => e.stopPropagation()} style={{textAlign: 'center'}}><button className="icon-btn-v2"><MoreHorizontal size={16}/></button></td>
+                    <td onClick={(e) => e.stopPropagation()} style={{textAlign: 'right', position: 'relative', padding: '8px 4px'}}>
+                      <button className="icon-btn-v2" onClick={() => setOpenActionMenu(openActionMenu === item.item_id ? null : item.item_id)}>
+                        <MoreVertical size={16}/>
+                      </button>
+                      {openActionMenu === item.item_id && (
+                        <>
+                          <div style={{position: 'fixed', inset: 0, zIndex: 40}} onClick={() => setOpenActionMenu(null)}></div>
+                          <div className="action-dropdown-menu">
+                            <button onClick={() => { setOpenActionMenu(null); handleSelectItem(item); }}><Eye size={14}/> View Details</button>
+                            <button onClick={() => setOpenActionMenu(null)}><Edit2 size={14}/> Edit Item</button>
+                            <button onClick={() => setOpenActionMenu(null)}><Copy size={14}/> Duplicate</button>
+                            <div className="dropdown-divider"></div>
+                            <button onClick={() => setOpenActionMenu(null)} className="text-danger"><Trash2 size={14}/> Delete</button>
+                          </div>
+                        </>
+                      )}
+                    </td>
+                    <td style={{padding: '8px 4px'}}></td>
                   </tr>
                 )})}
               </tbody>
@@ -485,6 +519,7 @@ function ItemsPage() {
 
         <div className={`items-right-drawer ${drawerMode ? "open" : ""}`}>
            <ItemDrawer
+             isOpen={!!drawerMode}
              mode={drawerMode || prevMode}
              item={selectedItem || prevItem}
              onClose={() => {
