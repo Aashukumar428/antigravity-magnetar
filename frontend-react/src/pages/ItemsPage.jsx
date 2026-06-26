@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import { mockItems } from "../data/mockItems";
-import ItemDrawer from "../components/ItemDrawer";
+import ItemDrawer from "../modules/items/components/ItemDrawer";
 import SmartFilterPopover from "../components/SmartFilterPopover";
 import { Package, CheckCircle, AlertTriangle, XCircle, DollarSign, TrendingUp, Archive, Plus, Upload, Download, Edit2, Edit3, Tag, Settings, Filter, MoreVertical, ChevronUp, ChevronDown, ChevronsUpDown, Search, Grid, Activity, Percent, Maximize2, Minimize2, Eye, Copy, Trash2 } from "lucide-react";
 import EditFiltersPopover from "../components/EditFiltersPopover";

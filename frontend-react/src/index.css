@@ -1,3 +1,5 @@
+@import './platform/theme/tokens.css';
+
 * {
   margin: 0;
   padding: 0;
@@ -8009,4 +8011,46 @@ body {
   background: #2563eb;
   border-radius: 3px;
   transition: width 0.3s ease;
+}
+
+/* --- INTELLIGENCE UI --- */
+.confidence-chip {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.chip-green {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.chip-yellow {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.chip-red {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+@keyframes certaintyPulse {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+  70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.certainty-pulse .searchable-select,
+.certainty-pulse input,
+.certainty-pulse select {
+  animation: certaintyPulse 1.5s ease-out;
+  border-color: #10b981 !important;
 }

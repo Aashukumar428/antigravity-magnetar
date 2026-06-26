@@ -1,0 +1,349 @@
+.
+├── AGENT_CONTEXT.md
+├── PROGRESS_RECORD.md
+├── PROJECT_MILESTONE.md
+├── README.md
+├── backend
+│   ├── config
+│   │   └── db.js
+│   ├── controllers
+│   │   ├── authController.js
+│   │   ├── brandController.js
+│   │   ├── categoryController.js
+│   │   ├── companyController.js
+│   │   ├── customerPricingController.js
+│   │   ├── documentPreviewController.js
+│   │   ├── documentTemplateController.js
+│   │   ├── hsnController.js
+│   │   ├── invoiceController.js
+│   │   ├── itemController.js
+│   │   ├── itemPriceController.js
+│   │   ├── mediaController.js
+│   │   ├── partyAddressController.js
+│   │   ├── partyContactController.js
+│   │   ├── partyController.js
+│   │   ├── partyGstController.js
+│   │   ├── partyTypeController.js
+│   │   ├── paymentController.js
+│   │   ├── priceListController.js
+│   │   ├── quotationController.js
+│   │   ├── renderController.js
+│   │   ├── reportController.js
+│   │   ├── sacController.js
+│   │   ├── salesOrderController.js
+│   │   └── unitController.js
+│   ├── helpers
+│   │   ├── amountInWords.js
+│   │   ├── ledgerHelper.js
+│   │   ├── numberSeries.js
+│   │   ├── renderHelpers.js
+│   │   ├── renderHelpers_backup_v3.js
+│   │   ├── renderRules.js
+│   │   └── renderSettings.js
+│   ├── middleware
+│   │   └── authMiddleware.js
+│   ├── routes
+│   │   ├── authRoutes.js
+│   │   ├── brandRoutes.js
+│   │   ├── categoryRoutes.js
+│   │   ├── companyRoutes.js
+│   │   ├── customerPricingRoutes.js
+│   │   ├── documentPreviewRoutes.js
+│   │   ├── documentTemplateRoutes.js
+│   │   ├── hsnRoutes.js
+│   │   ├── invoiceRoutes.js
+│   │   ├── itemPriceRoutes.js
+│   │   ├── itemRoutes.js
+│   │   ├── mediaRoutes.js
+│   │   ├── partyAddressRoutes.js
+│   │   ├── partyContactRoutes.js
+│   │   ├── partyGstRoutes.js
+│   │   ├── partyRoutes.js
+│   │   ├── partyTypeRoutes.js
+│   │   ├── paymentRoutes.js
+│   │   ├── priceListRoutes.js
+│   │   ├── quotationRoutes.js
+│   │   ├── renderRoutes.js
+│   │   ├── reportRoutes.js
+│   │   ├── sacRoutes.js
+│   │   ├── salesOrderRoutes.js
+│   │   └── unitRoutes.js
+│   ├── server.js
+│   ├── services
+│   │   ├── StorageService.js
+│   │   ├── authService.js
+│   │   ├── brandService.js
+│   │   ├── categoryService.js
+│   │   ├── customerPricingService.js
+│   │   ├── documentPreviewService.js
+│   │   ├── documentTemplateService.js
+│   │   ├── hsnService.js
+│   │   ├── invoiceService.js
+│   │   ├── itemPriceService.js
+│   │   ├── itemService.js
+│   │   ├── partyAddressService.js
+│   │   ├── partyContactService.js
+│   │   ├── partyGstService.js
+│   │   ├── partyService.js
+│   │   ├── partyTypeService.js
+│   │   ├── paymentService.js
+│   │   ├── priceListService.js
+│   │   ├── quotationService.js
+│   │   ├── renderService.js
+│   │   ├── renderService_backup_v1.js
+│   │   ├── renderService_backup_v3.js
+│   │   ├── reportService.js
+│   │   ├── sacService.js
+│   │   ├── salesOrderService.js
+│   │   ├── salesOrderService_backup_v1.js
+│   │   └── unitService.js
+│   ├── test.txt
+│   ├── testAmountWords.js
+│   ├── testConnection.js
+│   ├── testNumberSeries.js
+│   └── uploads
+│       └── items
+│           ├── mediaFile-1782230706762-251904894.jpg
+│           └── mediaFile-1782230856875-363564396.jpg
+├── database
+│   ├── schema
+│   │   └── schema.sql
+│   ├── seed
+│   │   └── data
+│   │       ├── customers.json
+│   │       ├── invoices.json
+│   │       ├── items.json
+│   │       ├── payments.json
+│   │       ├── quotations.json
+│   │       ├── salesOrders.json
+│   │       └── suppliers.json
+│   └── sql
+│       ├── 001_core_schema.sql
+│       ├── 002_party_schema.sql
+│       ├── 003A_indexes.sql
+│       ├── 003B_support_tables.sql
+│       ├── 003_items_inventory_schema.sql
+│       ├── 004_transaction_engine.sql
+│       ├── 005_number_series.sql
+│       ├── 006_document_engine.sql
+│       ├── 007_document_template_engine.sql
+│       ├── 008_quotation_render_settings.sql
+│       ├── 009_discount_percentage.sql
+│       ├── 009_gst_split_support.sql
+│       ├── 010_sample_items.sql
+│       └── 011_sales_order_upgrade_v2.sql
+├── docs
+│   ├── ARCHITECTURE_V1.md
+│   ├── ASSISTANT_BEHAVIOR_V1.md
+│   ├── DATABASE_V1.md
+│   ├── DOCUMENT_RENDER_ENGINE_V2.md
+│   ├── DOCUMENT_TEMPLATE_DATABASE_V1.md
+│   ├── DOCUMENT_TEMPLATE_ENGINE_V1.md
+│   ├── EMPTY_STATE_GUIDELINES_V1.md
+│   ├── ENTITY_COMPLETION_EXPERIENCE_V1.md
+│   ├── ENTITY_CONTRACT_V2.md
+│   ├── ENTITY_JOURNEY_V1.md
+│   ├── ERP_ARCHITECTURE.md
+│   ├── ER_DIAGRAM_V1.md
+│   ├── EXPERIENCE_EXCELLENCE_V1.md
+│   ├── ITEMS_PRICING_INVENTORY_V1.md
+│   ├── ITEM_ENGINE_SPEC_V1
+│   │   ├── 00_Master_Index.md
+│   │   ├── Part_01_Foundation.md
+│   │   ├── Part_02_UI_UX_Specification.md
+│   │   ├── Part_03_Item_Creation_Engine.md
+│   │   ├── Part_04_Software_Architecture.md
+│   │   ├── Part_05_Interaction_Contract.md
+│   │   ├── Part_06_Database_Backend.md
+│   │   └── Part_07_Implementation_Blueprint.md
+│   ├── ITEM_ENGINE_V1.md
+│   ├── MAGNETAR_COPY_GUIDELINES_V1.md
+│   ├── MAGNETAR_OS_VISION.md
+│   ├── MAGNETAR_PRODUCT_NOTES.md
+│   ├── MASTER_ENUMS_V1.md
+│   ├── PLATFORM_ARCHITECTURE_V1.md
+│   ├── PLATFORM_SDK_SPECIFICATION_V1.md
+│   ├── PRODUCT_PHILOSOPHY.md
+│   ├── QUOTATION_DATABASE_ARCHITECTURE_V1.md
+│   ├── QUOTATION_DOCUMENT_ENGINE_V1.md
+│   ├── QUOTATION_RENDER_RULES_V1.md
+│   ├── QUOTATION_WORKFLOW_V1.md
+│   ├── SALES_PURCHASE_FLOW_V1.md
+│   ├── TABLES_MASTER_V1.md
+│   ├── TRANSACTIONS_SALES_PURCHASE_V1.md
+│   ├── UNIVERSAL_ENTITY_SYSTEM
+│   │   ├── ENTITY_KNOWLEDGE_GRAPH.md
+│   │   ├── ENTITY_PREDICTION_PIPELINE.md
+│   │   ├── INSPECTION_GATE.md
+│   │   ├── SMART_FIELD_KERNEL.md
+│   │   └── UNIVERSAL_ENTITY_COMPOSER.md
+│   └── WORKSPACE_V1_NOTES.md
+├── frontend
+│   ├── index.html
+│   ├── js
+│   │   └── app.js
+│   └── styles
+│       └── main.css
+├── frontend-react
+│   ├── README.md
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── public
+│   │   ├── favicon.svg
+│   │   ├── icons.svg
+│   │   └── workspace-bg2.jpeg
+│   ├── src
+│   │   ├── App.css
+│   │   ├── App.jsx
+│   │   ├── api
+│   │   │   └── authApi.js
+│   │   ├── assets
+│   │   │   ├── hero.png
+│   │   │   ├── react.svg
+│   │   │   └── vite.svg
+│   │   ├── components
+│   │   │   ├── ComingSoonModal.jsx
+│   │   │   ├── Customer360Panel.jsx
+│   │   │   ├── CustomerDetailsPanel.jsx
+│   │   │   ├── CustomerDrawer.jsx
+│   │   │   ├── CustomerFilters.jsx
+│   │   │   ├── CustomerTable.jsx
+│   │   │   ├── CustomerTabs.jsx
+│   │   │   ├── EditFiltersPopover.jsx
+│   │   │   ├── PartyActivity.jsx
+│   │   │   ├── PartyAddresses.jsx
+│   │   │   ├── PartyContacts.jsx
+│   │   │   ├── PartyForm.jsx
+│   │   │   ├── PartyGST.jsx
+│   │   │   ├── PartyInvoices.jsx
+│   │   │   ├── PartyLedger.jsx
+│   │   │   ├── PartyNotes.jsx
+│   │   │   ├── PartyOrders.jsx
+│   │   │   ├── PartyOverview.jsx
+│   │   │   ├── PartyPayments.jsx
+│   │   │   ├── ProtectedRoute.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   ├── SmartEntityField.jsx
+│   │   │   ├── SmartFieldKernel.jsx
+│   │   │   ├── SmartFilterPopover.jsx
+│   │   │   ├── Topbar.jsx
+│   │   │   ├── WorkspaceChatList.jsx
+│   │   │   ├── WorkspaceChatWindow.jsx
+│   │   │   ├── WorkspaceContextPanel.jsx
+│   │   │   ├── WorkspaceMessageInput.jsx
+│   │   │   └── WorkspaceSidebar.jsx
+│   │   ├── data
+│   │   │   ├── generate_seed_data.cjs
+│   │   │   ├── mockActivity.js
+│   │   │   ├── mockInvoices.js
+│   │   │   ├── mockItems.js
+│   │   │   ├── mockLedger.js
+│   │   │   ├── mockNotes.js
+│   │   │   ├── mockOrders.js
+│   │   │   ├── mockParties.js
+│   │   │   └── mockPayments.js
+│   │   ├── index.css
+│   │   ├── layouts
+│   │   │   └── DashboardLayout.jsx
+│   │   ├── main.jsx
+│   │   ├── modules
+│   │   │   └── items
+│   │   │       ├── ItemModuleConfig.js
+│   │   │       ├── ItemModuleConstants.js
+│   │   │       ├── ItemModulePermissions.js
+│   │   │       ├── ItemModuleRoutes.js
+│   │   │       ├── ItemModuleValidation.js
+│   │   │       ├── README.md
+│   │   │       ├── capabilities
+│   │   │       │   ├── BaseCapability.js
+│   │   │       │   ├── DocumentCapability.js
+│   │   │       │   ├── IdentityCapability.js
+│   │   │       │   ├── InventoryCapability.js
+│   │   │       │   ├── MediaCapability.js
+│   │   │       │   ├── PricingCapability.js
+│   │   │       │   └── TaxCapability.js
+│   │   │       ├── commands
+│   │   │       │   └── ItemCommands.js
+│   │   │       ├── components
+│   │   │       │   ├── Item360Panel.jsx
+│   │   │       │   ├── ItemDrawer.jsx
+│   │   │       │   ├── SearchableSelect.jsx
+│   │   │       │   └── sections
+│   │   │       │       ├── ItemCapabilitiesSection.jsx
+│   │   │       │       ├── ItemHealthPanel.jsx
+│   │   │       │       ├── ItemIdentitySection.jsx
+│   │   │       │       ├── ItemPricingSection.jsx
+│   │   │       │       └── ItemSetupCarousel.jsx
+│   │   │       ├── engines
+│   │   │       │   └── ItemDraftEngine.js
+│   │   │       ├── presentation
+│   │   │       │   └── ItemViewModel.js
+│   │   │       └── types
+│   │   │           └── ItemDraft.js
+│   │   ├── pages
+│   │   │   ├── CustomersPage.jsx
+│   │   │   ├── DashboardPage.jsx
+│   │   │   ├── InvoicesPage.jsx
+│   │   │   ├── ItemsPage.jsx
+│   │   │   ├── LoginPage.jsx
+│   │   │   ├── PaymentsPage.jsx
+│   │   │   ├── PurchasePage.jsx
+│   │   │   ├── QuotationsPage.jsx
+│   │   │   ├── ReportsPage.jsx
+│   │   │   ├── RolesPage.jsx
+│   │   │   ├── SalesOrdersPage.jsx
+│   │   │   ├── SettingsPage.jsx
+│   │   │   ├── UnderDevelopmentPage.jsx
+│   │   │   ├── WarehousePage.jsx
+│   │   │   └── WorkspacePage.jsx
+│   │   ├── platform
+│   │   │   ├── actions
+│   │   │   │   └── ActionRegistry.js
+│   │   │   ├── commands
+│   │   │   │   └── Command.js
+│   │   │   ├── components
+│   │   │   ├── constants
+│   │   │   ├── contracts
+│   │   │   ├── engines
+│   │   │   ├── hooks
+│   │   │   ├── permissions
+│   │   │   │   └── PermissionEngine.js
+│   │   │   ├── pipeline
+│   │   │   │   ├── BusinessPipeline.js
+│   │   │   │   └── EventSystem.js
+│   │   │   ├── providers
+│   │   │   │   └── implementations
+│   │   │   │       ├── EncouragementProvider.js
+│   │   │   │       ├── LogicConfidenceProvider.js
+│   │   │   │       └── LogicSuggestionProvider.js
+│   │   │   ├── registry
+│   │   │   │   └── CapabilityRegistry.js
+│   │   │   ├── repositories
+│   │   │   │   └── MockEntityRepository.js
+│   │   │   ├── rules
+│   │   │   │   └── ux.js
+│   │   │   ├── services
+│   │   │   ├── state
+│   │   │   │   └── EntityStateMachine.js
+│   │   │   ├── theme
+│   │   │   │   ├── colors.css
+│   │   │   │   ├── elevation.css
+│   │   │   │   ├── motion.css
+│   │   │   │   ├── radius.css
+│   │   │   │   ├── spacing.css
+│   │   │   │   ├── tokens.css
+│   │   │   │   └── typography.css
+│   │   │   ├── types
+│   │   │   └── utils
+│   │   └── utils
+│   │       └── authStorage.js
+│   └── vite.config.js
+├── package-lock.json
+├── package.json
+├── pre_regression_test_backup.sql
+├── tree.txt
+└── tree_output.txt
+
+60 directories, 287 files
