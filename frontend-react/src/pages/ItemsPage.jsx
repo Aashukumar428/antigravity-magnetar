@@ -3,7 +3,7 @@ import DashboardLayout from "../layouts/DashboardLayout";
 import { mockItems } from "../data/mockItems";
 import ItemDrawer from "../modules/items/components/ItemDrawer";
 import SmartFilterPopover from "../components/SmartFilterPopover";
-import { Package, CheckCircle, AlertTriangle, XCircle, DollarSign, TrendingUp, Archive, Plus, Upload, Download, Edit2, Edit3, Tag, Settings, Filter, MoreVertical, ChevronUp, ChevronDown, ChevronsUpDown, Search, Grid, Activity, Percent, Maximize2, Minimize2, Eye, Copy, Trash2 } from "lucide-react";
+import { Package, CheckCircle, AlertTriangle, XCircle, DollarSign, TrendingUp, Archive, Plus, Upload, Download, Edit2, Edit3, Tag, Settings, Filter, MoreVertical, ChevronUp, ChevronDown, ChevronsUpDown, Search, Grid, Activity, Percent, Maximize2, Minimize2, Eye, Copy, Trash2, Briefcase } from "lucide-react";
 import EditFiltersPopover from "../components/EditFiltersPopover";
 
 const AVAILABLE_FILTERS = [
@@ -288,7 +288,7 @@ function ItemsPage() {
                   className={itemTypeView === 'GOODS' ? 'active' : ''} 
                   onClick={() => setItemTypeView('GOODS')}
                 >
-                  <div className="icon-wrapper"><Package size={16}/></div>
+                  <div className="icon-wrapper"><Package size={16} style={{ color: itemTypeView === 'GOODS' ? '#ffffff' : '#2563eb' }}/></div>
                   <div className="toggle-text">
                     <div className="toggle-text-inner">
                       <span className="title">Items</span>
@@ -300,7 +300,7 @@ function ItemsPage() {
                   className={itemTypeView === 'SERVICE' ? 'active' : ''} 
                   onClick={() => setItemTypeView('SERVICE')}
                 >
-                  <div className="icon-wrapper"><Settings size={16}/></div>
+                  <div className="icon-wrapper"><Briefcase size={16} style={{ color: itemTypeView === 'SERVICE' ? '#ffffff' : '#f97316' }}/></div>
                   <div className="toggle-text">
                     <div className="toggle-text-inner">
                       <span className="title">Services</span>

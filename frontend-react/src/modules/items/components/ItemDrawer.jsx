@@ -45,6 +45,7 @@ function ItemDrawer({ isOpen, mode, item, onClose, onEdit, onSave }) {
   const [drawerMode, setDrawerMode] = useState(initialMode);
   const [setupStep, setSetupStep] = useState(1);
   const [activeTab, setActiveTab] = useState("basic");
+  const [typedName, setTypedName] = useState("");
 
   const [isDirty, setIsDirty] = useState(false);
   const [showCloseWarning, setShowCloseWarning] = useState(false);
@@ -98,6 +99,7 @@ function ItemDrawer({ isOpen, mode, item, onClose, onEdit, onSave }) {
       });
       setIsDirty(false);
       setSetupStep(1);
+      setTypedName("");
       setDrawerMode("CREATE_QUICK");
     } else if (mode === "edit") {
       setDrawerMode("EDIT_FULL");
@@ -263,12 +265,7 @@ function ItemDrawer({ isOpen, mode, item, onClose, onEdit, onSave }) {
   // Dynamic Header Text
   const getHeaderText = () => {
     if (drawerMode === "CREATE_QUICK") {
-      if (setupStep === 1) return "New Item";
-      if (setupStep === 2)
-        return formData.itemType === "SERVICE"
-          ? "Create Service"
-          : "Create Product";
-      if (setupStep === 3) return formData.itemName || "Pricing";
+      return typedName ? typedName.toUpperCase() : "NEW ITEM";
     }
     if (drawerMode === "CREATE_FULL") return formData.itemName || "Setup Item";
     if (drawerMode === "EDIT_FULL")
@@ -375,17 +372,21 @@ function ItemDrawer({ isOpen, mode, item, onClose, onEdit, onSave }) {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          padding: "var(--space-md) var(--space-lg)",
+          padding: "10px 16px",
           flexShrink: 0,
+          background: "#0f172a",
+          borderBottom: "1px solid #1e293b",
         }}
       >
         <div style={{ flex: 1 }}>
           <span
             className="drawer-kicker"
             style={{
-              fontSize: "var(--text-lg)",
-              fontWeight: "var(--font-weight-bold)",
-              color: "var(--color-text-primary)",
+              fontSize: "13px",
+              fontWeight: 700,
+              color: "white",
+              letterSpacing: "0.5px",
+              textTransform: "uppercase",
               transition: "all var(--motion-hover)",
             }}
           >
@@ -395,7 +396,7 @@ function ItemDrawer({ isOpen, mode, item, onClose, onEdit, onSave }) {
 
         <div
           className="drawer-header-actions"
-          style={{ flex: 1, justifyContent: "flex-end", display: "flex" }}
+          style={{ flex: 1, justifyContent: "flex-end", display: "flex", alignItems: "center" }}
         >
           {drawerMode === "CREATE_QUICK" && setupStep === 1 && (
             <button
@@ -403,8 +404,9 @@ function ItemDrawer({ isOpen, mode, item, onClose, onEdit, onSave }) {
               style={{
                 marginRight: "8px",
                 fontSize: "12px",
-                background: "transparent",
-                border: "1px solid #e2e8f0",
+                background: "rgba(255, 255, 255, 0.1)",
+                color: "white",
+                border: "1px solid rgba(255, 255, 255, 0.2)",
                 padding: "6px 12px",
                 borderRadius: "6px",
                 cursor: "pointer",
@@ -424,15 +426,16 @@ function ItemDrawer({ isOpen, mode, item, onClose, onEdit, onSave }) {
             style={{
               background: "transparent",
               border: "none",
-              color: "#94a3b8",
+              color: "#cbd5e1",
               fontSize: "24px",
               cursor: "pointer",
               padding: 0,
-              width: "32px",
-              height: "32px",
+              width: "28px",
+              height: "28px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
+              borderRadius: "4px"
             }}
           >
             ×
@@ -453,6 +456,7 @@ function ItemDrawer({ isOpen, mode, item, onClose, onEdit, onSave }) {
       >
         {drawerMode === "CREATE_QUICK" ? (
           <ItemCreateFlow
+             onNameChange={(name) => setTypedName(name)}
              onSave={(data) => {
                 onSave({
                    ...formData,
