@@ -18,7 +18,7 @@ export default function StepProgressBar({ steps, currentStep, fieldCompletion })
 
 
   return (
-    <div style={{ padding: 0, background: 'transparent', margin: 0 }}>
+    <div style={{ padding: 3, background: 'transparent', margin: 0 }}>
 
 
 
@@ -65,8 +65,9 @@ export default function StepProgressBar({ steps, currentStep, fieldCompletion })
                 <div style={{
                   position: 'absolute',
                   bottom: '100%',
-                  left: '50%',
-                  transform: 'translateX(-50%)',
+                  left: index === 0 ? '0' : index === steps.length - 1 ? 'auto' : '50%',
+                  right: index === steps.length - 1 ? '0' : 'auto',
+                  transform: index === 0 ? 'none' : index === steps.length - 1 ? 'none' : 'translateX(-50%)',
                   marginBottom: '6px',
                   fontSize: '9px',
                   fontWeight: isCurrent ? 600 : 500,

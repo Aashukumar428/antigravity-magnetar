@@ -6,6 +6,7 @@ import { Package, Settings, Zap, Check, X, Sparkles, ChevronDown, ChevronRight, 
 import StepProgressBar from './StepProgressBar';
 import EnhancedItemNameInput from './EnhancedItemNameInput';
 import CategoryDropdown from './CategoryDropdown';
+import { mockItems } from '../../../data/mockItems';
 
 // Define the steps for the progress bar
 const FORM_STEPS = [
@@ -59,7 +60,9 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
   const [costPrice, setCostPrice] = useState('');
   const [mrp, setMrp] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [isCategoryManual, setIsCategoryManual] = useState(false);
   const [selectedBrand, setSelectedBrand] = useState('');
+  const [isBrandManual, setIsBrandManual] = useState(false);
   const [sku, setSku] = useState('');
   const [hsn, setHsn] = useState('');
   const [gst, setGst] = useState('');
@@ -129,11 +132,11 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
       if (isMounted && res) {
         setPredictions(res);
         
-        // Auto-select top category/brand if not already set
-        if (res.categories?.length > 0 && !selectedCategory) {
+        // Auto-select top category/brand if not manually set
+        if (res.categories?.length > 0 && (!selectedCategory || !isCategoryManual)) {
           setSelectedCategory(res.categories[0].value);
         }
-        if (res.brands?.length > 0 && !selectedBrand) {
+        if (res.brands?.length > 0 && (!selectedBrand || !isBrandManual)) {
           setSelectedBrand(res.brands[0].value);
         }
         if (res.suggestedSku && !sku && skuAutoSuggestion) {
@@ -151,6 +154,8 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
     return () => clearTimeout(delay);
   }, [name, selectedCategory, selectedBrand, sku, hsn, gst, skuAutoSuggestion, hsnAutoSuggestion]);
   
+  const truncateText = (str, len = 35) => str.length > len ? str.substring(0, len - 3) + '...' : str;
+  
   // Handle adding quantity to existing item
   const handleAddQty = async (itemId, qty) => {
     const qtyNum = parseInt(qty) || 1;
@@ -162,7 +167,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
         itemName: updatedItem.item_name,
         qtyAdded: qtyNum,
         newStock: updatedItem.current_stock,
-        message: `Added ${qtyNum} units to "${updatedItem.item_name}". New stock: ${updatedItem.current_stock}`
+        message: `Added ${qtyNum} units to "${truncateText(updatedItem.item_name)}". New stock: ${updatedItem.current_stock}`
       });
       setName('');
     }
@@ -242,7 +247,9 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
     setHsn('');
     setGst('');
     setSelectedCategory('');
+    setIsCategoryManual(false);
     setSelectedBrand('');
+    setIsBrandManual(false);
     setIsSelectedItemMode(false);
     
     onSave?.({ 
@@ -264,8 +271,8 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
     }
     
     const messages = {
-      very_quick: `"${name}" saved. Minimal entry — update details later.`,
-      complete: `"${name}" saved with all details filled.`
+      very_quick: `"${truncateText(name)}" saved. Minimal entry — update details later.`,
+      complete: `"${truncateText(name)}" saved with all details filled.`
     };
     
     const isComplete = currentStep === 3;
@@ -320,6 +327,8 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
           alignItems: 'center', 
           justifyContent: 'space-between',
           padding: '12px 16px 8px 16px',
+          maxWidth: '600px',
+          margin: '0 auto'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           {entryMode === 'item' ? (
@@ -350,8 +359,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
         <div style={{ 
           display: 'flex', 
           alignItems: 'center', 
-          gap: '8px',
-          marginRight: '16px'
+          gap: '8px'
         }}>
           <span style={{ 
             fontSize: '12px', 
@@ -395,7 +403,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
         </div>
 
         {/* ─── PROGRESS BAR ACTING AS BOTTOM BORDER ─── */}
-        <div style={{ padding: '0 16px', transform: 'translateY(50%)' }}>
+        <div style={{ maxWidth: '600px', margin: '0 auto', padding: '0 16px', transform: 'translateY(50%)' }}>
           <StepProgressBar 
             steps={FORM_STEPS} 
             currentStep={currentStep} 
@@ -424,22 +432,46 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
           />
           
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '16px' }}>
-            <CategoryDropdown
-              label="Category"
-              categories={predictions?.categories}
-              value={selectedCategory}
-              onChange={setSelectedCategory}
-              innerRef={categoryRef}
-              onEnterNext={() => brandRef.current?.focus()}
-            />
-            <CategoryDropdown
-              label="Brand"
-              categories={predictions?.brands}
-              value={selectedBrand}
-              onChange={setSelectedBrand}
-              innerRef={brandRef}
-              onEnterNext={() => sellingPriceRef.current?.focus()}
-            />
+            {(() => {
+              const catMap = new Map();
+              mockItems.forEach(i => {
+                if (i.category_name) catMap.set(i.category_name.toLowerCase(), { value: i.category_name, confidence: undefined });
+              });
+              predictions?.categories?.forEach(p => {
+                catMap.set(p.value.toLowerCase(), p);
+              });
+              const mergedCategories = Array.from(catMap.values()).sort((a, b) => (b.confidence || 0) - (a.confidence || 0));
+
+              const brandMap = new Map();
+              mockItems.forEach(i => {
+                if (i.brand_name && i.brand_name !== '-') brandMap.set(i.brand_name.toLowerCase(), { value: i.brand_name, confidence: undefined });
+              });
+              predictions?.brands?.forEach(p => {
+                brandMap.set(p.value.toLowerCase(), p);
+              });
+              const mergedBrands = Array.from(brandMap.values()).sort((a, b) => (b.confidence || 0) - (a.confidence || 0));
+
+              return (
+                <>
+                  <CategoryDropdown
+                    label="Category"
+                    categories={mergedCategories}
+                    value={selectedCategory}
+                    onChange={(val) => { setSelectedCategory(val); setIsCategoryManual(true); }}
+                    innerRef={categoryRef}
+                    onEnterNext={() => brandRef.current?.focus()}
+                  />
+                  <CategoryDropdown
+                    label="Brand"
+                    categories={mergedBrands}
+                    value={selectedBrand}
+                    onChange={(val) => { setSelectedBrand(val); setIsBrandManual(true); }}
+                    innerRef={brandRef}
+                    onEnterNext={() => sellingPriceRef.current?.focus()}
+                  />
+                </>
+              );
+            })()}
           </div>
         </div>
 
@@ -460,7 +492,8 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
                 onKeyDown={e => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
-                    mrpRef.current?.focus();
+                    if (e.shiftKey) handleQuickSave();
+                    else mrpRef.current?.focus();
                   } else if (e.key === 'Tab') {
                     e.preventDefault();
                     quickSaveRef.current?.focus();
@@ -516,7 +549,8 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
                 onKeyDown={e => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
-                    costPriceRef.current?.focus();
+                    if (e.shiftKey) handleQuickSave();
+                    else costPriceRef.current?.focus();
                   }
                 }}
                 placeholder="₹" 
@@ -531,6 +565,12 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
                 type="number" 
                 value={costPrice} 
                 onChange={e => setCostPrice(e.target.value)} 
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && e.shiftKey) {
+                    e.preventDefault();
+                    handleQuickSave();
+                  }
+                }}
                 placeholder="₹" 
                 style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: `1px solid ${costError ? '#ef4444' : '#e2e8f0'}`, outline: 'none', fontSize: '14px', background: costError ? '#fef2f2' : 'white' }} 
               />
@@ -546,7 +586,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
                   {skuAutoSuggestion ? 'Auto ON' : 'Auto OFF'}
                 </div>
               </div>
-              <input type="text" value={sku} onChange={e => setSku(e.target.value)} placeholder="SKU" style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #e2e8f0', outline: 'none', fontSize: '14px' }} />
+              <input type="text" value={sku} onChange={e => setSku(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); handleQuickSave(); } }} placeholder="SKU" style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #e2e8f0', outline: 'none', fontSize: '14px' }} />
             </div>
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
@@ -555,11 +595,11 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
                   {hsnAutoSuggestion ? 'Auto ON' : 'Auto OFF'}
                 </div>
               </div>
-              <input type="text" value={hsn} onChange={e => setHsn(e.target.value)} placeholder="HSN" style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #e2e8f0', outline: 'none', fontSize: '14px' }} />
+              <input type="text" value={hsn} onChange={e => setHsn(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); handleQuickSave(); } }} placeholder="HSN" style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #e2e8f0', outline: 'none', fontSize: '14px' }} />
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '11px', color: '#64748b', marginBottom: '6px', fontWeight: 600 }}>GST %</label>
-              <select value={gst} onChange={e => setGst(e.target.value)} style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #e2e8f0', outline: 'none', fontSize: '14px', background: 'white' }}>
+              <select value={gst} onChange={e => setGst(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); handleQuickSave(); } }} style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #e2e8f0', outline: 'none', fontSize: '14px', background: 'white' }}>
                 <option value="">Select GST</option>
                 <option value="0%">0%</option>
                 <option value="5%">5%</option>
@@ -585,6 +625,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
               placeholder="Product description..."
               value={description}
               onChange={e => setDescription(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); handleQuickSave(); } }}
               style={{ flex: 1, padding: '8px', borderRadius: '8px', border: '1px solid #e2e8f0', outline: 'none', fontSize: '13px', resize: 'none' }}
             />
           </div>

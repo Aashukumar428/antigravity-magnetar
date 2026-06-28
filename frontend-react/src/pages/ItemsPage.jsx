@@ -400,7 +400,9 @@ function ItemsPage() {
                           ) : content}
                         </div>
                         <div className="item-name-col">
-                           <strong className="text-13">{item.item_name}</strong>
+                           <strong className="text-13" title={item.item_name} style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis', wordBreak: 'break-word', lineHeight: '1.4' }}>
+                             {item.item_name}
+                           </strong>
                            <small className="text-11">
                              {item.category_name}{item.brand_name && item.brand_name !== "-" ? `, ${item.brand_name}` : ""}
                              <span style={{color: '#cbd5e1', margin: '0 6px'}}>|</span>

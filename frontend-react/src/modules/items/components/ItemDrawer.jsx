@@ -378,8 +378,8 @@ function ItemDrawer({ isOpen, mode, item, onClose, onEdit, onSave }) {
           borderBottom: "1px solid #1e293b",
         }}
       >
-        <div style={{ flex: 1 }}>
-          <span
+        <div style={{ flex: 1, minWidth: 0, paddingRight: '16px' }}>
+          <div
             className="drawer-kicker"
             style={{
               fontSize: "13px",
@@ -388,10 +388,17 @@ function ItemDrawer({ isOpen, mode, item, onClose, onEdit, onSave }) {
               letterSpacing: "0.5px",
               textTransform: "uppercase",
               transition: "all var(--motion-hover)",
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              wordBreak: "break-word",
+              lineHeight: "1.4"
             }}
           >
             {getHeaderText()}
-          </span>
+          </div>
         </div>
 
         <div

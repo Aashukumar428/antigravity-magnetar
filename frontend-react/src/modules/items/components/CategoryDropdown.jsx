@@ -34,8 +34,25 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
   const [isOpen, setIsOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [inputValue, setInputValue] = useState(value || '');
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const dropdownRef = useRef(null);
+  const listRef = useRef(null);
   const inputRef = innerRef || useRef(null);
+  
+  // Reset highlighted index when items change or dropdown closes
+  useEffect(() => {
+    setHighlightedIndex(-1);
+  }, [inputValue, isOpen, showAll]);
+  
+  // Auto-scroll to highlighted item
+  useEffect(() => {
+    if (isOpen && highlightedIndex >= 0 && listRef.current) {
+      const activeItem = listRef.current.children[highlightedIndex];
+      if (activeItem) {
+        activeItem.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }, [highlightedIndex, isOpen]);
   
   // Sync internal input value with external value prop
   useEffect(() => {
@@ -54,13 +71,19 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [value]);
   
+  const relevantCategories = (categories || []).filter(c => c.confidence !== undefined && c.confidence >= 0.1);
+  const isRelevantEmpty = relevantCategories.length === 0;
+  
+  // If no relevant categories exist, default to showing all.
+  const effectiveShowAll = showAll || isRelevantEmpty || (inputValue && !relevantCategories.some(c => c.value.toLowerCase().includes(inputValue.toLowerCase())));
+
   const filteredCategories = (categories || []).filter(c => 
-    showAll || c.confidence >= 0.5
+    effectiveShowAll || (c.confidence !== undefined && c.confidence >= 0.1)
   ).filter(c => 
-    !inputValue || c.value.toLowerCase().includes(inputValue.toLowerCase())
+    !effectiveShowAll || !inputValue || c.value.toLowerCase().includes(inputValue.toLowerCase())
   );
   
-  const matchedCategory = categories?.find(c => c.value.toLowerCase() === inputValue.toLowerCase().trim());
+  const matchedCategory = categories?.find(c => c.value.toLowerCase() === (inputValue || '').toLowerCase().trim());
   const displayConfidence = matchedCategory ? matchedCategory.confidence : (inputValue && value === inputValue ? 1 : undefined);
   
   const handleSelect = (val) => {
@@ -106,7 +129,9 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
       
       // If dropdown is open and there are options, select the first match, or create new
       if (isOpen && inputValue) {
-        if (filteredCategories.length > 0) {
+        if (highlightedIndex >= 0 && highlightedIndex < filteredCategories.length) {
+          handleSelect(filteredCategories[highlightedIndex].value);
+        } else if (filteredCategories.length > 0) {
           // exact match or first match
           const exactMatch = filteredCategories.find(c => c.value.toLowerCase() === inputValue.toLowerCase());
           if (exactMatch) {
@@ -123,7 +148,17 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
         if (onEnterNext) onEnterNext();
       }
     } else if (e.key === 'ArrowDown') {
-      setIsOpen(true);
+      e.preventDefault();
+      if (!isOpen) {
+        setIsOpen(true);
+      } else {
+        setHighlightedIndex(prev => (prev < filteredCategories.length - 1 ? prev + 1 : prev));
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (isOpen) {
+        setHighlightedIndex(prev => (prev > 0 ? prev - 1 : 0));
+      }
     }
   };
   
@@ -221,8 +256,17 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
           {categories?.length > 0 && (
             <div style={{ padding: '4px 8px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'flex-end' }}>
               <button
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShowAll(!showAll); inputRef.current?.focus(); }}
-                title={showAll ? 'Show Relevant Only' : 'Show All Options'}
+                onClick={(e) => { 
+                  e.preventDefault(); 
+                  e.stopPropagation(); 
+                  const nextShowAll = !effectiveShowAll;
+                  setShowAll(nextShowAll); 
+                  if (nextShowAll) {
+                    setInputValue(''); // Clear field so user sees the full dropdown
+                  }
+                  inputRef.current?.focus(); 
+                }}
+                title={effectiveShowAll ? 'Show Relevant Only' : 'Show All Options'}
                 style={{
                   background: 'none',
                   border: 'none',
@@ -237,12 +281,12 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
                   borderRadius: '4px'
                 }}
               >
-                {showAll ? <><Link size={12}/> Show Relevant</> : <><Grid size={12}/> Show All</>}
+                {effectiveShowAll ? <><Link size={12}/> Show Relevant</> : <><Grid size={12}/> Show All</>}
               </button>
             </div>
           )}
           
-          <div style={{ overflowY: 'auto', flex: 1, padding: '4px 0' }}>
+          <div ref={listRef} style={{ overflowY: 'auto', flex: 1, padding: '4px 0' }}>
             {filteredCategories.length === 0 ? (
               <div 
                 style={{ padding: '8px 12px', textAlign: 'center', color: '#2563eb', fontSize: '13px', cursor: 'pointer', fontWeight: 500 }}
@@ -251,31 +295,37 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
                 + Add "{inputValue}"
               </div>
             ) : (
-              filteredCategories.map((cat, i) => (
-                <div
-                  key={i}
-                  onClick={() => handleSelect(cat.value)}
-                  style={{
-                    padding: '8px 12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    cursor: 'pointer',
-                    background: inputValue === cat.value ? '#f0f7ff' : 'transparent',
-                    borderBottom: '1px solid #f8fafc',
-                    fontSize: '13px',
-                    overflow: 'hidden'
-                  }}
-                  onMouseOver={(e) => e.currentTarget.style.background = '#f8fafc'}
-                  onMouseOut={(e) => e.currentTarget.style.background = inputValue === cat.value ? '#f0f7ff' : 'transparent'}
-                >
+              filteredCategories.map((cat, i) => {
+                const isSelected = inputValue === cat.value;
+                const isHighlighted = i === highlightedIndex;
+                const bg = isHighlighted ? '#f1f5f9' : (isSelected ? '#f0f7ff' : 'transparent');
+                
+                return (
+                  <div
+                    key={i}
+                    onClick={() => handleSelect(cat.value)}
+                    style={{
+                      padding: '8px 12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      cursor: 'pointer',
+                      background: bg,
+                      borderBottom: '1px solid #f8fafc',
+                      fontSize: '13px',
+                      overflow: 'hidden'
+                    }}
+                    onMouseOver={() => setHighlightedIndex(i)}
+                    onMouseOut={() => setHighlightedIndex(-1)}
+                  >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', flex: 1, paddingRight: '8px' }}>
                     {cat.confidence !== undefined && <ConfidenceRing confidence={cat.confidence} size={10} />}
                     <span style={{ color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{cat.value}</span>
                   </div>
                   {cat.confidence !== undefined && <span style={{ fontSize: '11px', color: '#94a3b8', flexShrink: 0 }}>{Math.round(cat.confidence * 100)}%</span>}
                 </div>
-              ))
+              );
+            })
             )}
           </div>
         </div>

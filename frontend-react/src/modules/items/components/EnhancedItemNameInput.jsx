@@ -333,9 +333,13 @@ export default function EnhancedItemNameInput({
                     fontSize: '13px', 
                     fontWeight: 600, 
                     color: '#0f172a',
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap'
+                    wordBreak: 'break-word',
+                    lineHeight: '1.4'
                   }}>
                     {m.item.item_name}
                   </div>
@@ -454,7 +458,15 @@ export default function EnhancedItemNameInput({
             <span style={{ 
               fontSize: '13px', 
               color: '#2563eb',
-              fontWeight: 500
+              fontWeight: 500,
+              flex: 1,
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              wordBreak: 'break-word',
+              lineHeight: '1.4'
             }}>
               Create "{value}" as new item
             </span>
