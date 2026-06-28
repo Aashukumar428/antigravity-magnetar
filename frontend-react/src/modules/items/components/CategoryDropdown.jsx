@@ -1,7 +1,7 @@
 // frontend-react/src/modules/items/components/CategoryDropdown.jsx
 
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronDown, Link, Grid } from 'lucide-react';
+import { ChevronDown, Link, Grid, Lightbulb } from 'lucide-react';
 
 const ConfidenceRing = ({ confidence, size = 18 }) => {
   const getColor = (c) => {
@@ -13,7 +13,6 @@ const ConfidenceRing = ({ confidence, size = 18 }) => {
   };
   
   const color = getColor(confidence);
-  const isFilled = confidence >= 0.95;
   
   return (
     <div style={{ 
@@ -21,7 +20,7 @@ const ConfidenceRing = ({ confidence, size = 18 }) => {
       height: size, 
       borderRadius: '50%', 
       border: `2px solid ${color}`,
-      background: isFilled ? color : 'transparent',
+      background: 'transparent',
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -30,11 +29,12 @@ const ConfidenceRing = ({ confidence, size = 18 }) => {
   );
 };
 
-export default function CategoryDropdown({ categories, value, onChange, label = 'Category', placeholder = "Select...", onEnterNext, innerRef }) {
+export default function CategoryDropdown({ categories, value, onChange, label = 'Category', placeholder = "Select...", onEnterNext, innerRef, itemName }) {
   const [isOpen, setIsOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [inputValue, setInputValue] = useState(value || '');
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const [showAiOnly, setShowAiOnly] = useState(false);
   const dropdownRef = useRef(null);
   const listRef = useRef(null);
   const inputRef = innerRef || useRef(null);
@@ -71,20 +71,42 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [value]);
   
-  const relevantCategories = (categories || []).filter(c => c.confidence !== undefined && c.confidence >= 0.1);
+  const relevantCategories = (categories || []).filter(c => !c.isNewSuggestion && c.confidence !== undefined && c.confidence >= 0.1);
   const isRelevantEmpty = relevantCategories.length === 0;
   
   // If no relevant categories exist, default to showing all.
-  const effectiveShowAll = showAll || isRelevantEmpty || (inputValue && !relevantCategories.some(c => c.value.toLowerCase().includes(inputValue.toLowerCase())));
+  const effectiveShowAll = showAll || isRelevantEmpty;
 
-  const filteredCategories = (categories || []).filter(c => 
-    effectiveShowAll || (c.confidence !== undefined && c.confidence >= 0.1)
-  ).filter(c => 
-    !effectiveShowAll || !inputValue || c.value.toLowerCase().includes(inputValue.toLowerCase())
+  const filteredCategories = (categories || []).filter(c => {
+    if (showAiOnly) return c.isNewSuggestion;
+    if (c.isNewSuggestion) return isRelevantEmpty && !showAll;
+    if (effectiveShowAll) return true;
+    return c.confidence !== undefined && c.confidence >= 0.1;
+  }).filter(c => 
+    showAiOnly || !effectiveShowAll || !inputValue || c.value.toLowerCase().includes(inputValue.toLowerCase())
   );
   
+  const calculateDynamicConfidence = (text, itemContext) => {
+    if (!text || !itemContext) return undefined;
+    const itemLower = itemContext.toLowerCase();
+    const textLower = text.toLowerCase();
+    if (itemLower.includes(textLower)) {
+       return Math.min(0.7 + (textLower.length / itemLower.length) * 0.2, 0.95);
+    }
+    const textWords = textLower.split(' ').filter(Boolean);
+    if (textWords.length === 0) return undefined;
+    let matchCount = 0;
+    textWords.forEach(w => {
+      if (itemLower.includes(w)) matchCount++;
+    });
+    if (matchCount > 0) {
+      return Math.min(0.4 + (matchCount / textWords.length) * 0.3, 0.7);
+    }
+    return 0.1;
+  };
+
   const matchedCategory = categories?.find(c => c.value.toLowerCase() === (inputValue || '').toLowerCase().trim());
-  const displayConfidence = matchedCategory ? matchedCategory.confidence : (inputValue && value === inputValue ? 1 : undefined);
+  const displayConfidence = matchedCategory ? matchedCategory.confidence : (inputValue ? calculateDynamicConfidence(inputValue, itemName) : undefined);
   
   const handleSelect = (val) => {
     onChange(val);
@@ -96,6 +118,14 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
   };
 
   const handleKeyDown = (e) => {
+    // Toggle AI suggestions with Cmd+I or Ctrl+I
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'i') {
+      e.preventDefault();
+      setShowAiOnly(prev => !prev);
+      if (!isOpen) setIsOpen(true);
+      return;
+    }
+
     // Custom Capitalization Logic
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const input = e.target;
@@ -162,8 +192,19 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
     }
   };
   
+  const handleBlur = (e) => {
+    if (dropdownRef.current && !dropdownRef.current.contains(e.relatedTarget)) {
+      setIsOpen(false);
+      setInputValue(value || '');
+    }
+  };
+
   return (
-    <div ref={dropdownRef} style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+    <div 
+      ref={dropdownRef} 
+      style={{ position: 'relative', flex: 1, minWidth: 0 }}
+      onBlur={handleBlur}
+    >
       <label style={{ 
         display: 'block', 
         fontSize: '11px', 
@@ -236,7 +277,9 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
       </div>
       
       {isOpen && (
-        <div style={{
+        <div 
+          onMouseDown={(e) => e.preventDefault()}
+          style={{
           position: 'absolute',
           top: '100%',
           left: 0,
@@ -253,8 +296,16 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
           display: 'flex',
           flexDirection: 'column'
         }}>
-          {categories?.length > 0 && (
-            <div style={{ padding: '4px 8px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'flex-end' }}>
+          <div style={{ padding: '4px 8px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div 
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShowAiOnly(!showAiOnly); }}
+              style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', color: showAiOnly ? '#eab308' : '#94a3b8', fontSize: '11px', fontWeight: 600, padding: '4px 8px', borderRadius: '4px', background: showAiOnly ? '#fefce8' : 'transparent' }}
+              title="Show AI Suggestions"
+            >
+              <Lightbulb size={14} />
+            </div>
+            
+            {!isRelevantEmpty && categories?.length > 0 && (
               <button
                 onClick={(e) => { 
                   e.preventDefault(); 
@@ -264,6 +315,7 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
                   if (nextShowAll) {
                     setInputValue(''); // Clear field so user sees the full dropdown
                   }
+                  setShowAiOnly(false); // Reset AI view when toggling standard views
                   inputRef.current?.focus(); 
                 }}
                 title={effectiveShowAll ? 'Show Relevant Only' : 'Show All Options'}
@@ -283,8 +335,8 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
               >
                 {effectiveShowAll ? <><Link size={12}/> Show Relevant</> : <><Grid size={12}/> Show All</>}
               </button>
-            </div>
-          )}
+            )}
+          </div>
           
           <div ref={listRef} style={{ overflowY: 'auto', flex: 1, padding: '4px 0' }}>
             {filteredCategories.length === 0 ? (
@@ -300,9 +352,16 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
                 const isHighlighted = i === highlightedIndex;
                 const bg = isHighlighted ? '#f1f5f9' : (isSelected ? '#f0f7ff' : 'transparent');
                 
+                const showNewSuggestionsHeader = cat.isNewSuggestion && (i === 0 || !filteredCategories[i - 1].isNewSuggestion);
+                
                 return (
+                  <React.Fragment key={i}>
+                  {showNewSuggestionsHeader && (
+                    <div style={{ padding: '6px 12px', fontSize: '10px', fontWeight: 600, color: '#8b5cf6', background: '#f5f3ff', borderBottom: '1px solid #ede9fe', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      ✨ AI New Suggestions
+                    </div>
+                  )}
                   <div
-                    key={i}
                     onClick={() => handleSelect(cat.value)}
                     style={{
                       padding: '8px 12px',
@@ -324,6 +383,7 @@ export default function CategoryDropdown({ categories, value, onChange, label = 
                   </div>
                   {cat.confidence !== undefined && <span style={{ fontSize: '11px', color: '#94a3b8', flexShrink: 0 }}>{Math.round(cat.confidence * 100)}%</span>}
                 </div>
+                </React.Fragment>
               );
             })
             )}

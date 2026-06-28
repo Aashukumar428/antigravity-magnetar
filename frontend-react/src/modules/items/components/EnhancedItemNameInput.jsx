@@ -10,7 +10,8 @@ export default function EnhancedItemNameInput({
   onAddQty, 
   onSelectItem,
   isService,
-  onEnterNext
+  onEnterNext,
+  innerRef
 }) {
   const [showDropdown, setShowDropdown] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -18,7 +19,8 @@ export default function EnhancedItemNameInput({
   const [qtyInput, setQtyInput] = useState('1');
   const [selectedItemForQty, setSelectedItemForQty] = useState(null);
   
-  const inputRef = useRef(null);
+  const internalInputRef = useRef(null);
+  const inputRef = innerRef || internalInputRef;
   const dropdownRef = useRef(null);
   const qtyInputRef = useRef(null);
   

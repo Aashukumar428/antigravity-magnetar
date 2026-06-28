@@ -57,6 +57,20 @@ function ItemsPage() {
     if (selectedItem) setPrevItem(selectedItem);
   }, [drawerMode, selectedItem]);
 
+  // Global Keyboard Shortcuts for Items Page
+  useEffect(() => {
+    const handleGlobalKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'n') {
+        e.preventDefault(); // Prevent browser new window
+        setSelectedItem(null);
+        setDrawerMode("create");
+      }
+    };
+    
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
+
   // Reset page and filters on toggle
   useEffect(() => {
     setCurrentPage(1);

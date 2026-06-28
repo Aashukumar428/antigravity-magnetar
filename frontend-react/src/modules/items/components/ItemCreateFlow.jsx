@@ -35,6 +35,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
   const [isSelectedItemMode, setIsSelectedItemMode] = useState(false);
   
   // Refs for keyboard flow
+  const nameRef = useRef(null);
   const categoryRef = useRef(null);
   const brandRef = useRef(null);
   const sellingPriceRef = useRef(null);
@@ -81,14 +82,44 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
   
   // Predictions and UI state
   const [predictions, setPredictions] = useState(null);
-  const [showQuickSavePopup, setShowQuickSavePopup] = useState(false);
-  const [showSaveResultPopup, setShowSaveResultPopup] = useState(false);
   const [saveResultData, setSaveResultData] = useState(null);
+  const [notification, setNotification] = useState(null);
+  
+  // Keyboard Shortcuts & Auto-focus
+  useEffect(() => {
+    // Auto focus name on mount (only when opening initially, name is empty)
+    if (nameRef.current && !name) {
+      nameRef.current.focus();
+    }
+    
+    const handleGlobalKeyDown = (e) => {
+      // Cmd + S or Ctrl + S to toggle form mode
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        // Only toggle if the form is completely empty (using name as the proxy)
+        if (name.trim() === '') {
+          e.preventDefault();
+          setEntryMode(prev => prev === 'item' ? 'service' : 'item');
+          if (nameRef.current) nameRef.current.focus();
+        }
+        // If name is NOT empty, we let default behavior happen (or they can use it for Save later)
+      }
+    };
+    
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [name]);
   
   // Lock toggle once user starts typing
   useEffect(() => {
     if (name.length > 0) setHasStarted(true);
   }, [name]);
+  
+  const showNotification = (msg, type = 'success') => {
+    setNotification({ msg, type });
+    setTimeout(() => {
+      setNotification(null);
+    }, 4000);
+  };
   
   // Calculate field completion for progress bar
   const fieldCompletion = useMemo(() => ({
@@ -227,16 +258,25 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
   // Very Quick Save
   const handleQuickSave = () => {
     if (!name || !sellingPrice) {
-      alert("Name and Selling Price are required for a quick save.");
+      showNotification(
+        <><b>Name</b> and <b>Selling Price</b> are required for a <b>Quick Save</b>.</>, 
+        "error"
+      );
       return;
     }
     if (sellingError || costError || mrpError) {
-      alert("Please fix the pricing errors before saving.");
+      showNotification(
+        <>Please fix the <b>pricing errors</b> before saving.</>, 
+        "error"
+      );
       return;
     }
     
     // Trigger popup
-    alert(`This item "${name}" is saved as a quick item. You can fill complete details later.`);
+    showNotification(
+      <>Item <b style={{color: '#064e3b'}}>"{name}"</b> is <b>Quick Saved</b>. You can complete details later.</>, 
+      "success"
+    );
     
     // Simulate refresh/reset
     setName('');
@@ -266,7 +306,10 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
     if (!name) return;
     
     if (sellingError || costError || mrpError) {
-      alert("Please fix the pricing errors before saving.");
+      showNotification(
+        <>Please fix the <b>pricing errors</b> before saving.</>, 
+        "error"
+      );
       return;
     }
     
@@ -277,7 +320,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
     
     const isComplete = currentStep === 3;
     
-    onSave({
+    onSave?.({
       name,
       sellingPrice: parseFloat(sellingPrice) || null,
       costPrice: parseFloat(costPrice) || null,
@@ -291,15 +334,10 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
       inventorySystem,
       type: isComplete ? 'complete' : 'very_quick'
     });
-    
-    setShowSaveResultPopup(true);
-    setSaveResultData({
-      type: 'saved',
-      itemName: name,
-      level: isComplete ? 'complete' : 'very_quick',
-      message: messages[isComplete ? 'complete' : 'very_quick']
-    });
-    
+    showNotification(
+      <>Item <b style={{color: '#064e3b'}}>"{name}"</b> saved successfully.</>, 
+      "success"
+    );
     setName('');
     setSellingPrice('');
     setCostPrice('');
@@ -311,7 +349,54 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
   const isService = entryMode === 'service';
   
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontFamily: 'Inter, -apple-system, sans-serif' }}>
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', position: 'relative' }}>
+      {/* Modern Toast Notification */}
+      {notification && (
+        <div style={{
+          position: 'absolute',
+          top: '20px',
+          right: '20px',
+          zIndex: 1000,
+          background: notification.type === 'error' ? '#fef2f2' : '#f0fdf4',
+          border: `1px solid ${notification.type === 'error' ? '#fecaca' : '#bbf7d0'}`,
+          borderRadius: '8px',
+          padding: '12px 16px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+          animation: 'slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+          maxWidth: '350px'
+        }}>
+          <div style={{
+            background: notification.type === 'error' ? '#ef4444' : '#22c55e',
+            borderRadius: '50%',
+            padding: '4px',
+            color: 'white',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            {notification.type === 'error' ? <X size={14} strokeWidth={3} /> : <Check size={14} strokeWidth={3} />}
+          </div>
+          <span style={{
+            color: notification.type === 'error' ? '#991b1b' : '#166534',
+            fontSize: '13px',
+            fontWeight: 500,
+            lineHeight: 1.4
+          }}>
+            {notification.msg}
+          </span>
+          <style>
+            {`
+              @keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+              }
+            `}
+          </style>
+        </div>
+      )}
       
       {/* ─── HEADER ─── */}
       <div style={{ 
@@ -341,17 +426,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
             fontWeight: 600, 
             color: '#0f172a',
           }}>
-            {isService ? 'New Service' : 'New Item'}
-          </span>
-          <span style={{
-            fontSize: '11px',
-            background: '#f1f5f9',
-            color: '#64748b',
-            padding: '2px 8px',
-            borderRadius: '12px',
-            fontWeight: 500
-          }}>
-            Draft
+            {isService ? 'Service Entry Form' : 'Item Entry Form'}
           </span>
         </div>
         
@@ -374,7 +449,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
               height: '20px',
               background: entryMode === 'item' 
                 ? 'linear-gradient(90deg, #3b82f6, #2563eb)' 
-                : '#cbd5e1',
+                : 'linear-gradient(90deg, #fb923c, #f97316)',
               borderRadius: '10px',
               position: 'relative',
               cursor: 'pointer',
@@ -429,6 +504,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
             onSelectItem={handleSelectItem}
             isService={isService}
             onEnterNext={() => categoryRef.current?.focus()}
+            innerRef={nameRef}
           />
           
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '16px' }}>
@@ -457,6 +533,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
                     label="Category"
                     categories={mergedCategories}
                     value={selectedCategory}
+                    itemName={name}
                     onChange={(val) => { setSelectedCategory(val); setIsCategoryManual(true); }}
                     innerRef={categoryRef}
                     onEnterNext={() => brandRef.current?.focus()}
@@ -465,6 +542,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
                     label="Brand"
                     categories={mergedBrands}
                     value={selectedBrand}
+                    itemName={name}
                     onChange={(val) => { setSelectedBrand(val); setIsBrandManual(true); }}
                     innerRef={brandRef}
                     onEnterNext={() => sellingPriceRef.current?.focus()}
@@ -494,9 +572,6 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
                     e.preventDefault();
                     if (e.shiftKey) handleQuickSave();
                     else mrpRef.current?.focus();
-                  } else if (e.key === 'Tab') {
-                    e.preventDefault();
-                    quickSaveRef.current?.focus();
                   }
                 }}
                 placeholder="₹" 
@@ -507,14 +582,12 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
             <div style={{ display: 'flex', alignItems: 'flex-end', paddingBottom: sellingError ? '18px' : '0' }}>
               <button
                 ref={quickSaveRef}
+                tabIndex={-1}
                 onClick={handleQuickSave}
                 onKeyDown={e => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
                     handleQuickSave();
-                  } else if (e.key === 'Tab') {
-                    e.preventDefault();
-                    mrpRef.current?.focus();
                   }
                 }}
                 style={{
@@ -742,36 +815,7 @@ export default function ItemCreateFlow({ onSave, onClose, onNameChange }) {
         </button>
       </div>
 
-      {/* ─── POPUPS ─── */}
-      {showQuickSavePopup && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.4)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ background: 'white', padding: '24px', borderRadius: '12px', width: '400px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)' }}>
-            <h3 style={{ margin: '0 0 8px 0', color: '#0f172a', fontSize: '18px' }}>Very Quick Save</h3>
-            <p style={{ margin: '0 0 24px 0', color: '#64748b', fontSize: '14px', lineHeight: '1.5' }}>
-              You are saving an item with only a Name and Selling Price. You can update category, brand, and stock later.
-            </p>
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-              <button onClick={() => setShowQuickSavePopup(false)} style={{ padding: '8px 16px', background: 'white', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontWeight: '500' }}>Cancel</button>
-              <button onClick={confirmQuickSave} style={{ padding: '8px 16px', background: '#2563eb', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '500' }}>OK, Save Now</button>
-            </div>
-          </div>
-        </div>
-      )}
-      
-      {showSaveResultPopup && (
-        <div style={{ position: 'fixed', top: '24px', right: '24px', background: '#10b981', color: 'white', padding: '16px 24px', borderRadius: '10px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', zIndex: 150, animation: 'slideIn 0.3s ease', maxWidth: '350px' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-            <Check size={20} style={{ flexShrink: 0, marginTop: '2px' }} />
-            <div>
-              <div style={{ fontWeight: 600, fontSize: '14px', marginBottom: '4px' }}>Success</div>
-              <div style={{ fontSize: '13px', opacity: 0.9 }}>{saveResultData?.message}</div>
-            </div>
-            <button onClick={() => setShowSaveResultPopup(false)} style={{ background: 'transparent', border: 'none', color: 'white', cursor: 'pointer', opacity: 0.8 }}>
-              <X size={16} />
-            </button>
-          </div>
-        </div>
-      )}
+      {/* ─── POPUPS REMOVED (Handled by Toast) ─── */}
     </div>
   );
 }

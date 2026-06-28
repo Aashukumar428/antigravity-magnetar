@@ -82,60 +82,57 @@ export class SegmentAnalyzer {
     return stops.has(word);
   }
 
-  /**
-   * Calculate how well a category matches the given input segments
-   * Uses segment frequency analysis
-   */
-  _scoreCategoryForSegments(segments, category) {
-    let totalScore = 0;
-    let matchedSegments = 0;
+  _scoreCategoryForSegments(segments, category, input) {
+    let bestScore = 0;
     
-    segments.forEach(seg => {
+    segments.forEach((seg, index) => {
       const catCount = this.segmentCategoryMap[seg]?.[category] || 0;
       if (catCount > 0) {
-        // Higher frequency = higher confidence
-        totalScore += Math.min(catCount * 15, 50); // Cap at 50 per segment
-        matchedSegments++;
+        let weight = index === 0 ? 1.5 : 1.0;
+        let score = Math.min(catCount * 15 * weight, 90);
+        if (score > bestScore) bestScore = score;
       }
     });
     
-    // Bonus: if multiple segments point to same category, boost score
-    if (matchedSegments >= 2) {
-      totalScore *= 1.3;
+    // Direct text match bonus against full input
+    if (input) {
+      const catLower = category.toLowerCase();
+      const inputLower = input.toLowerCase();
+      if (inputLower === catLower || new RegExp(`\\b${catLower}\\b`, 'i').test(inputLower)) {
+         bestScore = Math.max(bestScore, 95); // Exact word match in name
+      } else if (inputLower.includes(catLower)) {
+         bestScore = Math.max(bestScore, 80); // Substring match
+      }
     }
     
-    // Normalize to 0-1 range based on how many segments matched
-    const maxPossibleScore = segments.length * 50 * 1.3;
-    return maxPossibleScore > 0 ? Math.min(totalScore / maxPossibleScore, 1) : 0;
+    return bestScore / 100;
   }
 
-  /**
-   * Calculate how well a brand matches the given input segments
-   */
-  _scoreBrandForSegments(segments, brand) {
-    let totalScore = 0;
-    let matchedSegments = 0;
+  _scoreBrandForSegments(segments, brand, input) {
+    let bestScore = 0;
     
     segments.forEach(seg => {
       const brandCount = this.segmentBrandMap[seg]?.[brand] || 0;
       if (brandCount > 0) {
-        totalScore += Math.min(brandCount * 15, 50);
-        matchedSegments++;
+        let score = Math.min(brandCount * 15, 90);
+        if (score > bestScore) bestScore = score;
       }
     });
     
-    if (matchedSegments >= 2) {
-      totalScore *= 1.3;
+    if (input) {
+      const brandLower = brand.toLowerCase();
+      const inputLower = input.toLowerCase();
+      if (inputLower === brandLower || new RegExp(`\\b${brandLower}\\b`, 'i').test(inputLower)) {
+         bestScore = Math.max(bestScore, 95);
+      } else if (inputLower.includes(brandLower)) {
+         bestScore = Math.max(bestScore, 80);
+      }
     }
     
-    const maxPossibleScore = segments.length * 50 * 1.3;
-    return maxPossibleScore > 0 ? Math.min(totalScore / maxPossibleScore, 1) : 0;
+    return bestScore / 100;
   }
 
-  /**
-   * Get top N categories for given segments, sorted by relevance score
-   */
-  _getTopCategories(segments, topN = 6) {
+  _getTopCategories(segments, input, topN = 6) {
     const allCategories = new Set();
     
     // Collect all categories that any segment points to
@@ -147,7 +144,7 @@ export class SegmentAnalyzer {
     // Score each category
     const scored = Array.from(allCategories).map(category => ({
       value: category,
-      confidence: this._scoreCategoryForSegments(segments, category),
+      confidence: this._scoreCategoryForSegments(segments, category, input),
       segmentMatches: segments.filter(seg => (this.segmentCategoryMap[seg]?.[category] || 0) > 0)
     }));
     
@@ -157,10 +154,7 @@ export class SegmentAnalyzer {
     return scored.slice(0, topN).filter(s => s.confidence > 0.1); // Filter low-confidence
   }
 
-  /**
-   * Get top N brands for given segments, sorted by relevance score
-   */
-  _getTopBrands(segments, topN = 6) {
+  _getTopBrands(segments, input, topN = 6) {
     const allBrands = new Set();
     
     segments.forEach(seg => {
@@ -170,7 +164,7 @@ export class SegmentAnalyzer {
     
     const scored = Array.from(allBrands).map(brand => ({
       value: brand,
-      confidence: this._scoreBrandForSegments(segments, brand),
+      confidence: this._scoreBrandForSegments(segments, brand, input),
       segmentMatches: segments.filter(seg => (this.segmentBrandMap[seg]?.[brand] || 0) > 0)
     }));
     
@@ -285,7 +279,7 @@ export class SegmentAnalyzer {
     const lowMatches = matches.filter(m => m.confidence < 0.4);
     
     // Build predictions (for new item creation)
-    const predictions = this._buildPredictions(segments, exactMatches, highMatches);
+    const predictions = this._buildPredictions(segments, exactMatches, highMatches, input);
     
     return {
       exactMatches,
@@ -301,17 +295,14 @@ export class SegmentAnalyzer {
     };
   }
 
-  /**
-   * Build prediction data for new item creation
-   */
-  _buildPredictions(segments, exactMatches, highMatches) {
+  _buildPredictions(segments, exactMatches, highMatches, input) {
     // If we have exact/high matches, base predictions on them
     if (exactMatches.length > 0 || highMatches.length > 0) {
       const relevantItems = [...exactMatches, ...highMatches].slice(0, 10);
       
       // Get categories and brands from these items
-      const categories = this._getTopCategories(segments, 8);
-      const brands = this._getTopBrands(segments, 8);
+      const categories = this._getTopCategories(segments, input, 8);
+      const brands = this._getTopBrands(segments, input, 8);
       
       // Get UOM, HSN, GST from matched items
       const uomAgg = {};
@@ -369,8 +360,91 @@ export class SegmentAnalyzer {
     }
     
     // No matches - use pure segment analysis
-    const categories = this._getTopCategories(segments, 8);
-    const brands = this._getTopBrands(segments, 8);
+    let categories = this._getTopCategories(segments, input, 8);
+    let brands = this._getTopBrands(segments, input, 8);
+    
+    // Generate intelligent new suggestions always
+    if (segments.length > 0) {
+      const addSuggestion = (list, text, conf) => {
+        if (!text) return;
+        const val = text.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+        if (!list.some(c => c.value.toLowerCase() === val.toLowerCase())) {
+          list.push({ value: val, confidence: conf, isNewSuggestion: true });
+        }
+      };
+
+      // Analyze typing pattern
+      let isBrandFirst = false;
+      let isCategoryFirst = false;
+      
+      const topCat = categories.length > 0 && categories[0].confidence > 0.5 ? categories[0].value.toLowerCase() : null;
+      const topBrand = brands.length > 0 && brands[0].confidence > 0.5 ? brands[0].value.toLowerCase() : null;
+      
+      const firstSeg = segments[0].toLowerCase();
+      
+      if (topBrand && (topBrand === firstSeg || topBrand.includes(firstSeg))) {
+        isBrandFirst = true;
+      } else if (topCat && (topCat === firstSeg || topCat.includes(firstSeg))) {
+        isCategoryFirst = true;
+      } else if (segments.length > 1) {
+        const secondSeg = segments[1].toLowerCase();
+        if (topCat && (topCat === secondSeg || topCat.includes(secondSeg))) {
+          isBrandFirst = true; // Category is 2nd, meaning 1st is highly likely Brand
+        } else if (topBrand && (topBrand === secondSeg || topBrand.includes(secondSeg))) {
+          isCategoryFirst = true; // Brand is 2nd, meaning 1st is highly likely Category
+        }
+      }
+
+      if (isCategoryFirst) {
+        // Noobie pattern: [Category] ... [Brand]
+        if (segments.length > 1) {
+          addSuggestion(categories, segments.slice(0, 2).join(' '), 0.75);
+          if (segments.length > 2) {
+            addSuggestion(categories, segments.slice(0, 3).join(' '), 0.65);
+            addSuggestion(categories, segments.slice(1, 3).join(' '), 0.55);
+          }
+          addSuggestion(categories, segments[1], 0.45);
+          
+          addSuggestion(brands, segments[segments.length - 1], 0.85);
+          if (segments.length > 2) {
+            addSuggestion(brands, segments.slice(-2).join(' '), 0.70);
+            addSuggestion(brands, segments[segments.length - 2], 0.50);
+          }
+        }
+      } else if (isBrandFirst) {
+        // Systematic pattern: [Brand] [Category] ...
+        if (segments.length > 1) {
+          addSuggestion(categories, segments.slice(1, 3).join(' '), 0.85);
+          if (segments.length > 2) {
+            addSuggestion(categories, segments.slice(1, 4).join(' '), 0.70);
+            addSuggestion(categories, segments.slice(2, 4).join(' '), 0.55);
+            if (segments.length > 3) addSuggestion(categories, segments[2], 0.45);
+          }
+          
+          addSuggestion(brands, segments[0], 0.85);
+          addSuggestion(brands, segments.slice(0, 2).join(' '), 0.70);
+          addSuggestion(brands, segments[1], 0.50);
+        }
+      } else {
+        // Unknown pattern. Safe bets.
+        addSuggestion(brands, segments[0], 0.85);
+        if (segments.length > 1) {
+          addSuggestion(brands, segments[segments.length - 1], 0.65);
+          addSuggestion(brands, segments.slice(0, 2).join(' '), 0.55);
+          addSuggestion(brands, segments.slice(-2).join(' '), 0.45);
+        }
+        
+        if (segments.length > 1) {
+          addSuggestion(categories, segments.slice(1, 3).join(' '), 0.80);
+          addSuggestion(categories, segments.slice(-2).join(' '), 0.75);
+          addSuggestion(categories, segments[1], 0.50);
+        }
+        addSuggestion(categories, segments[0], 0.70);
+        if (segments.length > 2) {
+          addSuggestion(categories, segments[segments.length - 1], 0.40);
+        }
+      }
+    }
     
     return {
       categories,
